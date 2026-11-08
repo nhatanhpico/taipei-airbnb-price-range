@@ -1,0 +1,24 @@
+# --- raw data: large and re-downloadable. Only the checksum manifest is tracked.
+data/raw/*/*
+!data/raw/*/SHA256SUMS
+
+# --- generated data and artefacts (keep the folders via .gitkeep)
+data/interim/*
+data/processed/*
+models/*
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!models/.gitkeep
+
+# --- python / notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# --- editors / OS
+.DS_Store
+.vscode/
+.idea/
