@@ -18,7 +18,7 @@ The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22*
 
 | | Status |
 |---|---|
-| ✅ | **Sep 2026 snapshot** is downloaded, checked byte for byte against the official files (SHA-256), and filed in `data/raw/2026-09-28/`. |
+| ✅ | **Sep 2026 snapshot** is downloaded, checked byte for byte against the official files (SHA-256), and filed in `data/raw/2026-09-28/`. Cleaning is done, rules stated in the cleaning notebook (what is considered a weekend, tests are not trimmed, beds filled with the training median). |
 | ✅ | Repo layout, [data dictionary](data/data_dictionary.csv), downloader script and a locked `uv` environment exist. The GitHub repo is **private** (`nhatanhpico/taipei-airbnb-price-range`), because `docs/` holds the proposal PDF with student IDs. The owner adds teammates under *Settings → Collaborators*. |
 | 🔴 | **The Mar and Jun 2026 snapshots are missing.** Both backtests need them. Inside Airbnb's *Get the data* page currently lists **only** `2026-09-28` for Taipei, so they cannot be fetched with the downloader. The proposal quotes 1,143 Jun training listings, so someone on the team probably has that file. **Please upload Mar and Jun to the shared Drive** (see [§7](#7-colab)). |
 | 🟡 | **The scope rule is not pinned down.** "1 to 3 weekday nights within 30 days, excluding holidays" can be read several ways. The readings I tried give 1,322 to 1,438 Sep listings, and none gives the proposal's 1,370 ([§4.3](#43-scope-funnel-on-the-sep-2026-snapshot)). We need one written definition. |
