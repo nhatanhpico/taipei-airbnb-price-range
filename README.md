@@ -19,6 +19,7 @@ The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22*
 | | Status |
 |---|---|
 | ✅ | **Sep 2026 snapshot** is downloaded, checked byte for byte against the official files (SHA-256), and filed in `data/raw/2026-09-28/`. Cleaning is done, rules stated in the cleaning notebook (what is considered a weekend, tests are not trimmed, beds filled with the training median). |
+| ✅ | **Split check, median baseline and shared evaluation** in `notebooks/02_split_baseline_MJ.ipynb`. The host-grouped split (seed 42) is made in the cleaning notebook, and 02 checks that no host is on both sides. Score every point model with `evaluate()` from `src/evaluation.py`: RMSE, MAE and R² on log price, plus MAE in TWD. Median baseline on the Sep development split: MAE 1,087 TWD, R² ≈ 0. |
 | ✅ | Repo layout, [data dictionary](data/data_dictionary.csv), downloader script and a locked `uv` environment exist. The GitHub repo is **private** (`nhatanhpico/taipei-airbnb-price-range`), because `docs/` holds the proposal PDF with student IDs. The owner adds teammates under *Settings → Collaborators*. |
 | 🔴 | **The Mar and Jun 2026 snapshots are missing.** Both backtests need them. Inside Airbnb's *Get the data* page currently lists **only** `2026-09-28` for Taipei, so they cannot be fetched with the downloader. The proposal quotes 1,143 Jun training listings, so someone on the team probably has that file. **Please upload Mar and Jun to the shared Drive** (see [§7](#7-colab)). |
 | 🟡 | **The scope rule is not pinned down.** "1 to 3 weekday nights within 30 days, excluding holidays" can be read several ways. The readings I tried give 1,322 to 1,438 Sep listings, and none gives the proposal's 1,370 ([§4.3](#43-scope-funnel-on-the-sep-2026-snapshot)). We need one written definition. |
@@ -89,7 +90,8 @@ final_project/
 ├── notebooks/                        ← 01_eda, 02_baselines, 03_cqr … (see §6)
 ├── src/
 │   ├── download_data.py              ← fetch a snapshot from Inside Airbnb
-│   └── make_data_dictionary.py       ← regenerate the dictionary and run the schema check
+│   ├── make_data_dictionary.py       ← regenerate the dictionary and run the schema check
+│   └── evaluation.py                 ← shared evaluate(): RMSE, MAE, R² on log price + MAE in TWD
 ├── models/                           ← saved models (not in git)
 └── reports/figures/                  ← figures for the report and slides
 ```
