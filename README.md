@@ -20,11 +20,12 @@ The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22*
 
 | | Status |
 |---|---|
-| ✅ | **Sep 2026 snapshot** is downloaded, checked byte for byte against the official files (SHA-256), and filed in `data/raw/2026-09-28/`. |
+| ✅ | **Sep 2026 snapshot** is downloaded, checked byte for byte against the official files (SHA-256), and filed in `data/raw/2026-09-28/`. Cleaning is done, rules stated in the cleaning notebook (what is considered a weekend, tests are not trimmed, beds filled with the training median). |
+| ✅ | **Split check, baselines and shared evaluation** in `notebooks/02_split_baseline_MJ.ipynb`. The host-grouped split (seed 42) is made in the cleaning notebook, and 02 checks that no host is on both sides. Score models with `src/evaluation.py`: `evaluate()` for a price (RMSE, MAE and R² on log price, plus MAE in TWD), `evaluate_interval()` and `interval_by_group()` for a range (coverage and width, overall and by district or price level). On the Sep development split, the median baseline has MAE 1,087 TWD and R² ≈ 0; one P10 to P90 range for every listing covers 84.5% and is 4,460 TWD wide. |
 | ✅ | Repo layout, [data dictionary](data/data_dictionary.csv), downloader script and a locked `uv` environment exist. The GitHub repo is **private** (`nhatanhpico/taipei-airbnb-price-range`), because `docs/` holds the proposal PDF with student IDs. The owner adds teammates under *Settings → Collaborators*. |
 | ✅ | **September pilot completed.** On 340 listings from 64 held-out hosts, CQR with reviews covered 280 quotes (82.4%). [Pilot metrics](reports/sep-pilot-metrics.csv) include the district and price-band breakdowns. |
 | 🔴 | **March and June detailed listings are missing locally.** Both quarterly backtests depend on June. The proposal's cohort counts are still unverified. |
-| 🟡 | **Working scope for the pilot.** All occupied nights must fall Monday through Friday, excluding public holidays. This gives 1,306 September listings. The team still needs to reconcile this with the proposal's 1,370. |
+| 🟡 | **Working scope for the pilot.** All occupied nights must fall Monday through Friday, excluding public holidays. This gives 1,306 September listings. The cleaning notebook (`notebooks/01_cleaning_OJ.ipynb`) uses a different rule: Sun to Thu nights, excluding holidays and their eves. The team still needs to pick one and reconcile it with the proposal's 1,370. |
 
 ---
 
@@ -94,7 +95,8 @@ final_project/
 ├── src/
 │   ├── download_data.py              ← fetch a snapshot from Inside Airbnb
 │   ├── price_intervals.py            ← fit, calibrate and evaluate price intervals
-│   └── make_data_dictionary.py       ← regenerate the dictionary and run the schema check
+│   ├── make_data_dictionary.py       ← regenerate the dictionary and run the schema check
+│   └── evaluation.py                 ← shared scoring: evaluate() for a price, evaluate_interval() for a range
 ├── models/                           ← saved models (not in git)
 └── reports/figures/                  ← figures for the report and slides
 ```
@@ -230,6 +232,10 @@ These bands use fit-set price quartiles (TWD 2,014.59 and 3,778.73). By district
 was 65/84 in Zhongzheng, 25/29 in Datong and 190/227 in Wanhua.
 See the [full metrics](reports/sep-pilot-metrics.csv) for denominators and widths across models.
 Quarter-to-quarter coverage remains unmeasured.
+
+**Evaluation** *(carried over from the PDF; the revision does not restate it, so please confirm)*: empirical
+coverage against the 80% target and interval width, for each backtest, broken down by district and by price level.
+`evaluate_interval()` and `interval_by_group()` in `src/evaluation.py` compute these.
 
 **Rule for everything that learns from data:** the trimming thresholds, the top-60 amenity list, B0's percentiles,
 imputation values and category encodings are all fitted on the **training snapshot only**, then applied unchanged
