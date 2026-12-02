@@ -8,24 +8,23 @@ conformalized quantile regression (CQR) calibrates them so that about 80% of tru
 
 The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22**.
 
+[Project plan and milestones](docs/project-plan.md)
+
 > **Which document is the source of truth?** [`docs/proposal_revision.md`](docs/proposal_revision.md), the revised
 > scope. The original PDF in `docs/` is outdated: it predicts a single price with Ridge and LightGBM for all of Taipei.
 > This README follows the revision.
 
 ---
 
-## Where we stand (2026-11-09)
+## Where we stand (2026-12-02)
 
 | | Status |
 |---|---|
 | ✅ | **Sep 2026 snapshot** is downloaded, checked byte for byte against the official files (SHA-256), and filed in `data/raw/2026-09-28/`. |
 | ✅ | Repo layout, [data dictionary](data/data_dictionary.csv), downloader script and a locked `uv` environment exist. The GitHub repo is **private** (`nhatanhpico/taipei-airbnb-price-range`), because `docs/` holds the proposal PDF with student IDs. The owner adds teammates under *Settings → Collaborators*. |
-| 🔴 | **The Mar and Jun 2026 snapshots are missing.** Both backtests need them. Inside Airbnb's *Get the data* page currently lists **only** `2026-09-28` for Taipei, so they cannot be fetched with the downloader. The proposal quotes 1,143 Jun training listings, so someone on the team probably has that file. **Please upload Mar and Jun to the shared Drive** (see [§7](#7-colab)). |
-| 🟡 | **The scope rule is not pinned down.** "1 to 3 weekday nights within 30 days, excluding holidays" can be read several ways. The readings I tried give 1,322 to 1,438 Sep listings, and none gives the proposal's 1,370 ([§4.3](#43-scope-funnel-on-the-sep-2026-snapshot)). We need one written definition. |
-| 🟡 | **Older snapshots may have a different schema.** Sep 2026 has no price in the calendar and has 14 empty columns (including `host_since`). Re-check Mar and Jun with `src/make_data_dictionary.py` as soon as they arrive. |
-
-Until Mar and Jun arrive you can build and debug the whole pipeline on Sep with a host-grouped split.
-Do **not** report those numbers as backtest results.
+| ✅ | **September pilot completed.** On 340 listings from 64 held-out hosts, CQR with reviews covered 280 quotes (82.4%). [Pilot metrics](reports/sep-pilot-metrics.csv) include the district and price-band breakdowns. |
+| 🔴 | **March and June detailed listings are missing locally.** Both quarterly backtests depend on June. The proposal's cohort counts are still unverified. |
+| 🟡 | **Working scope for the pilot.** All occupied nights must fall Monday through Friday, excluding public holidays. This gives 1,306 September listings. The team still needs to reconcile this with the proposal's 1,370. |
 
 ---
 
@@ -35,7 +34,7 @@ Do **not** report those numbers as backtest results.
 |---|---|
 | **Scope** | Entire homes (`room_type == "Entire home/apt"`) in Wanhua 萬華區, Zhongzheng 中正區, Datong 大同區. Quoted for 1 to 3 weekday nights, check-in within 30 days of the scrape, holidays excluded. |
 | **Label** | Weekday nightly price in TWD, modelled as log price. Output is an interval `[low, high]`, a predicted 80% range. |
-| **Backtests** | Two time-based splits: **Mar → Jun** and **Jun → Sep**. In the second, 1,143 training and 1,370 test listings. |
+| **Backtests** | Two time-based splits: **Mar → Jun** and **Jun → Sep**. The proposal lists 1,143 training and 1,370 test listings for the second split. |
 | **Baseline B0** | 10th to 90th percentile of training prices among listings with the same guest capacity (`accommodates`). Mirrors how a host checks similar-sized units. |
 | **Baseline B1** | LightGBM quantile regression, one model for the lower bound and one for the upper bound. |
 | **Main model** | B1 calibrated with CQR, using a calibration set held out **by host**. |
@@ -46,7 +45,7 @@ Do **not** report those numbers as backtest results.
 The environment is managed with [uv](https://docs.astral.sh/uv/) (install it with `brew install uv`, or see the uv
 docs). `pyproject.toml` lists the packages and `uv.lock` pins the exact versions, so everyone gets the same
 setup: Python 3.12, pandas 3.1, scikit-learn 1.9, LightGBM 4.7 and so on. It was tested on macOS (Apple silicon).
-The scripts in `src/` use only the standard library, so they also run without it.
+The downloader and data dictionary scripts also run with the Python standard library. The model uses the locked environment.
 
 ```bash
 # 1. environment: installs Python 3.12 and every pinned package into .venv
@@ -58,6 +57,11 @@ cd data/raw/2026-09-28 && shasum -a 256 -c SHA256SUMS && cd ../../..   # Linux: 
 
 # 3. (re)build the data dictionary; also reports schema problems in any snapshot
 uv run python src/make_data_dictionary.py 2026-09-28
+
+# 4. reproduce the September pilot, including subgroup metrics
+uv run python src/price_intervals.py --predictions data/processed/sep-pilot.csv --metrics reports/sep-pilot-metrics.csv
+
+# For a quarterly backtest, pass --train and --test with the two actual snapshot folder dates.
 
 # notebooks
 uv run jupyter lab
@@ -89,6 +93,7 @@ final_project/
 ├── notebooks/                        ← 01_eda, 02_baselines, 03_cqr … (see §6)
 ├── src/
 │   ├── download_data.py              ← fetch a snapshot from Inside Airbnb
+│   ├── price_intervals.py            ← fit, calibrate and evaluate price intervals
 │   └── make_data_dictionary.py       ← regenerate the dictionary and run the schema check
 ├── models/                           ← saved models (not in git)
 └── reports/figures/                  ← figures for the report and slides
@@ -135,21 +140,13 @@ night. The calendar file has no prices, so there is no price for any other date.
 | … with a priced quote (has a label) | 2,186 |
 | … quote is 1 to 3 nights | 1,757 |
 | … check-in within 30 days of the scrape | 1,598 |
-| … all nights are weekday nights (Sun to Thu nights) | **1,438** |
-| *Proposal: Sep test set* | *1,370* |
+| … all occupied nights fall Monday through Friday | 1,322 |
+| … no occupied night falls on a public holiday | 1,306 |
+| … listing ID, host ID and positive capacity present | **1,306** |
 
-"Weekday" is the unresolved part. Other readings I tried, all with the holiday rule off:
-
-| Reading of "weekday" | Listings |
-|---|---:|
-| All nights Sun to Thu (used above) | 1,438 |
-| Check-in Mon to Fri | 1,352 |
-| All nights Mon to Fri | 1,322 |
-
-Excluding the Oct 9 to 10 National Day holiday changes nothing under the Sun to Thu reading (those are Fri and
-Sat nights anyway) and removes 6 to 8 listings under the other two. The 1,370 may also include a step I have
-not guessed (trimming, an availability flag, …). **Decide the definition as a team, write it
-down in the notebook that builds `data/interim/`, and reuse it for every snapshot.**
+The pilot allows check-in 0–30 days after each listing's scrape, inclusive. Checkout is excluded
+from the occupied nights, so a Friday-to-Saturday one-night stay qualifies on an ordinary Friday.
+The proposal gives 1,370 September listings. The original filter that produced that count is unverified.
 
 ### 4.4 Data dictionary (short version)
 
@@ -204,7 +201,7 @@ All of this comes from the revised proposal. Items marked *(proposed)* are my re
 
 | | How |
 |---|---|
-| **B0** | For each guest capacity, `[P10, P90]` of training prices. *(proposed)* Decide what to do with rare capacities: in the Sep scope, capacities 1, 9, 11, 13, 14 and 15 each have fewer than 30 priced listings, before the quote filters. Pooling neighbouring capacities is one option. |
+| **B0** | For each guest capacity, `[P10, P90]` of training prices. The pilot uses exact capacity matches, falling back to the overall fit-set percentiles for unseen capacities. |
 | **B1** | Two LightGBM models with `objective="quantile"` at α = 0.1 and 0.9, trained on log price. |
 | **Main (CQR)** | Split the training hosts into a *proper-training* set and a *calibration* set. Train B1 on the first. On the calibration set, compute the score `s = max(q_low − y, y − q_high)`. Let `Q` be the `⌈(n+1)(1−α)⌉`-th smallest of the `n` scores, with α = 0.2. The interval is `[q_low − Q, q_high + Q]`; convert it from log back to TWD. |
 
@@ -212,8 +209,27 @@ CQR's coverage guarantee assumes calibration and test listings are exchangeable.
 3-month shift in time both weaken that assumption, so **coverage on the Jun → Sep backtest is the real test**,
 not coverage on the calibration set.
 
-**Evaluation** *(carried over from the PDF; the revision does not restate it, so please confirm)*: empirical
-coverage against the 80% target and interval width, for each backtest, broken down by district and by price level.
+### September pilot results
+
+The September split held out whole hosts for calibration and testing. After removing eight
+fit-set price extremes (0.5% per tail), 790 listings remained for fitting, 168 for calibration
+and 340 for testing. Each test listing and host was absent from both earlier partitions.
+
+| Model | Coverage on 340 listings | Mean width (TWD) | Mean interval score (TWD) |
+|---|---:|---:|---:|
+| B0 capacity | 74.7% | 2,679 | 6,012 |
+| B1 with reviews | 61.8% | 1,530 | 5,299 |
+| CQR with reviews | 82.4% | 2,317 | 4,944 |
+| B1 without reviews | 58.8% | 1,517 | 5,398 |
+| CQR without reviews | 84.4% | 2,507 | 5,018 |
+
+The interval score adds the width and ten times the distance of a missed quote from the
+nearest bound. Lower is better. For CQR with reviews, coverage was 76/105 (72.4%) in the
+lower observed-price band, 160/172 (93.0%) in the middle and 44/63 (69.8%) in the upper.
+These bands use fit-set price quartiles (TWD 2,014.59 and 3,778.73). By district, coverage
+was 65/84 in Zhongzheng, 25/29 in Datong and 190/227 in Wanhua.
+See the [full metrics](reports/sep-pilot-metrics.csv) for denominators and widths across models.
+Quarter-to-quarter coverage remains unmeasured.
 
 **Rule for everything that learns from data:** the trimming thresholds, the top-60 amenity list, B0's percentiles,
 imputation values and category encodings are all fitted on the **training snapshot only**, then applied unchanged
@@ -244,7 +260,7 @@ token = userdata.get("GH_TOKEN")
 !python src/download_data.py 2026-09-28   # Sep snapshot, straight from Inside Airbnb
 ```
 
-Mar and Jun cannot be downloaded, so share them through a Drive folder and copy them in:
+If your team has the March and June archives on Drive, copy each detailed listings file into its dated folder:
 
 ```python
 from google.colab import drive
