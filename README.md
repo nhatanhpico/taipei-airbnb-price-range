@@ -16,16 +16,41 @@ The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22*
 
 ---
 
-## Where we stand (2026-12-02)
+## Where we stand (2026-12-03)
+
+**Member 1 data handoff:** [source and quality notes](docs/dataset-sharing.md),
+[report-ready Data section](reports/data_section.md),
+`data/processed/eligible_2026-{03-31,06-30,09-28}.parquet`, and
+`reports/three_snapshot_{filter_counts,quality,overlap}.csv`. The six older EDA
+figures describe the former cleaning scope; the selected-scope figure is
+`reports/figures/selected_scope_price_and_district.png`.
+
+PowerShell from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe src\preprocess_snapshots.py
+.\.venv\Scripts\python.exe src\plot_selected_eda.py
+```
+
+Git Bash from the repository root:
+
+```bash
+./.venv/Scripts/python.exe src/preprocess_snapshots.py
+./.venv/Scripts/python.exe src/plot_selected_eda.py
+```
+
+Both commands use the existing environment and only rebuild data/EDA artifacts;
+they do not train or evaluate a model. See the Data section for the remaining
+temporal leakage checks.
 
 | | Status |
 |---|---|
-| ✅ | **Sep 2026 snapshot** is downloaded, checked byte for byte against the official files (SHA-256), and filed in `data/raw/2026-09-28/`. Cleaning is done, rules stated in the cleaning notebook (what is considered a weekend, tests are not trimmed, beds filled with the training median). |
+| ✅ | **Sep 2026 snapshot** is downloaded, checked against the recorded SHA-256 manifest, and filed in `data/raw/2026-09-28/`. Selected scope filtering now uses `src/research_scope.py`; the earlier interim cleaned file and six EDA figures describe the former scope. |
 | ✅ | **Split check, baselines and shared evaluation** in `notebooks/02_split_baseline_MJ.ipynb`. The host-grouped split (seed 42) is made in the cleaning notebook, and 02 checks that no host is on both sides. Score models with `src/evaluation.py`: `evaluate()` for a price (RMSE, MAE and R² on log price, plus MAE in TWD), `evaluate_interval()` and `interval_by_group()` for a range (coverage and width, overall and by district or price level). On the Sep development split, the median baseline has MAE 1,087 TWD and R² ≈ 0; one P10 to P90 range for every listing covers 84.5% and is 4,460 TWD wide. |
 | ✅ | Repo layout, [data dictionary](data/data_dictionary.csv), downloader script and a locked `uv` environment exist. The GitHub repo is **private** (`nhatanhpico/taipei-airbnb-price-range`), because `docs/` holds the proposal PDF with student IDs. The owner adds teammates under *Settings → Collaborators*. |
 | ✅ | **September pilot completed.** On 340 listings from 64 held-out hosts, CQR with reviews covered 280 quotes (82.4%). [Pilot metrics](reports/sep-pilot-metrics.csv) include the district and price-band breakdowns. |
-| 🔴 | **March and June detailed listings are missing locally.** Both quarterly backtests depend on June. The proposal's cohort counts are still unverified. |
-| 🟡 | **Working scope for the pilot.** All occupied nights must fall Monday through Friday, excluding public holidays. This gives 1,306 September listings. The cleaning notebook (`notebooks/01_cleaning_OJ.ipynb`) uses a different rule: Sun to Thu nights, excluding holidays and their eves. The team still needs to pick one and reconcile it with the proposal's 1,370. |
+| ✅ | **March, June and September detailed listings are local and checksum recorded.** Selected-scope eligible pre-split cohorts and counts are in `data/processed/` and `reports/three_snapshot_*.csv`. Neither chronological backtest has been run. |
+| 🟡 | **Selected working scope:** all occupied nights Monday–Friday, excluding official DGPA holidays and including ordinary holiday eves. `src/research_scope.py` is shared by notebook 01 and the pilot script. The team approved this scope. The former Sun–Thu plus holiday-eve rule produced 1,370 September rows before trimming; the selected rule produces 1,306. The proposal's historical “1,370 test” provenance remains unresolved. |
 
 ---
 
@@ -43,16 +68,14 @@ The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22*
 
 ## 2. Quick start
 
-The environment is managed with [uv](https://docs.astral.sh/uv/) (install it with `brew install uv`, or see the uv
-docs). `pyproject.toml` lists the packages and `uv.lock` pins the exact versions, so everyone gets the same
-setup: Python 3.12, pandas 3.1, scikit-learn 1.9, LightGBM 4.7 and so on. It was tested on macOS (Apple silicon).
+The environment is managed with [uv](https://docs.astral.sh/uv/). `pyproject.toml` lists the packages and `uv.lock` pins the exact versions, including Python 3.12, pandas, PyArrow, scikit-learn, NumPy, Matplotlib, and LightGBM. The Member 1 PowerShell and Git Bash commands above were verified on Windows.
 The downloader and data dictionary scripts also run with the Python standard library. The model uses the locked environment.
 
 ```bash
 # 1. environment: installs Python 3.12 and every pinned package into .venv
 uv sync
 
-# 2. data: fetch the Sep 2026 snapshot (~17 MB) and verify it
+# 2. optionally fetch the Sep snapshot if absent, then verify it separately
 uv run python src/download_data.py 2026-09-28
 cd data/raw/2026-09-28 && shasum -a 256 -c SHA256SUMS && cd ../../..   # Linux: sha256sum -c
 
@@ -84,13 +107,13 @@ final_project/
 │   └── Group13_Project_Proposal.pdf  ← original proposal (outdated)
 ├── data/
 │   ├── data_dictionary.csv           ← every column: type, role, fill rate, meaning
-│   ├── raw/                          ← read-only, NOT in git (re-downloadable)
+│   ├── raw/                          ← selected source files and manifests tracked
 │   │   └── 2026-09-28/               ← one folder per snapshot, named by its date
 │   │       ├── listings.csv.gz  calendar.csv.gz  reviews_summary.csv
 │   │       ├── listings_summary.csv  neighbourhoods.csv  neighbourhoods.geojson
-│   │       └── SHA256SUMS            ← the only raw-data file tracked in git
+│   │       └── SHA256SUMS            ← recorded source checksums
 │   ├── interim/                      ← cleaned or filtered tables (not in git)
-│   └── processed/                    ← model-ready features and labels (not in git)
+│   └── processed/                    ← eligible pre-split cohorts tracked; predictions ignored
 ├── notebooks/                        ← 01_eda, 02_baselines, 03_cqr … (see §6)
 ├── src/
 │   ├── download_data.py              ← fetch a snapshot from Inside Airbnb
@@ -101,8 +124,7 @@ final_project/
 └── reports/figures/                  ← figures for the report and slides
 ```
 
-Raw data stays out of git because it is large and can be downloaded again. Mar and Jun go in
-`data/raw/<snapshot-date>/` under the same file names, shared through Drive.
+The March and June detailed listings and September's seven source files are included in this branch, with exact-file ignore exceptions. Other raw and generated files remain ignored. See [dataset documentation](docs/dataset-sharing.md) for the limits of historical download provenance.
 
 ---
 

@@ -9,16 +9,9 @@ import pandas as pd
 from lightgbm import LGBMRegressor
 from sklearn.model_selection import GroupShuffleSplit
 
-from make_data_dictionary import SCOPE_DISTRICTS
+from research_scope import LABEL, load_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
-LABEL = "price_quote_price_per_night"
-# Mon–Fri public days off in the possible March/June/September quote windows.
-# Taiwan DGPA 2026 office calendar: https://www.dgpa.gov.tw/en/information?pid=12580&uid=353
-HOLIDAYS = pd.to_datetime(
-    ["2026-04-03", "2026-04-06", "2026-05-01", "2026-06-19", "2026-09-25",
-     "2026-09-28", "2026-10-09", "2026-10-26"]
-)
 REVIEW_COLS = [
     "number_of_reviews", "number_of_reviews_ltm", "number_of_reviews_l30d",
     "reviews_per_month", "review_scores_rating", "review_scores_accuracy",
@@ -30,56 +23,6 @@ SIZE_HOST_LOCATION = [
     "calculated_host_listings_count",
 ]
 CATEGORIES = ["neighbourhood_cleansed", "property_type"]
-REQUIRED = {
-    "id", "host_id", "room_type", "last_scraped", "price_quote_checkin_date",
-    "price_quote_checkout_date", LABEL, "accommodates", "neighbourhood_cleansed",
-}
-
-
-def load_snapshot(raw_root, snapshot):
-    stamp = pd.Timestamp(snapshot)
-    if stamp.year != 2026 or stamp.month not in (3, 6, 9):
-        raise ValueError("Choose a March, June or September 2026 snapshot (holiday calendar scope).")
-    path = raw_root / snapshot / "listings.csv.gz"
-    if not path.is_file():
-        raise FileNotFoundError(f"Missing detailed listings: {path}")
-    df = pd.read_csv(path, dtype={"id": "string", "host_id": "string"}, low_memory=False)
-    if missing := REQUIRED.difference(df.columns):
-        raise ValueError(f"{snapshot}: required fields missing: {sorted(missing)}")
-    df[LABEL] = pd.to_numeric(df[LABEL], errors="coerce")
-    df["accommodates"] = pd.to_numeric(df["accommodates"], errors="coerce")
-    checkin = pd.to_datetime(df["price_quote_checkin_date"], errors="coerce")
-    checkout = pd.to_datetime(df["price_quote_checkout_date"], errors="coerce")
-    scraped = pd.to_datetime(df["last_scraped"], errors="coerce")
-    nights = (checkout - checkin).dt.days
-    weekday = pd.Series(True, index=df.index)
-    holiday_free = weekday.copy()
-    for offset in range(3):
-        night = checkin + pd.Timedelta(days=offset)
-        weekday &= (nights <= offset) | (night.dt.day_of_week < 5)
-        holiday_free &= (nights <= offset) | ~night.isin(HOLIDAYS)
-
-    filters = [
-        ("entire home", df.room_type.eq("Entire home/apt")),
-        ("three districts", df.neighbourhood_cleansed.isin(SCOPE_DISTRICTS)),
-        ("positive finite quote", df[LABEL].gt(0) & np.isfinite(df[LABEL])),
-        ("1–3 nights", nights.between(1, 3)),
-        ("check-in 0–30 days", (checkin - scraped).dt.days.between(0, 30)),
-        ("all occupied nights Mon–Fri", weekday),
-        ("excluding holidays", holiday_free),
-        ("valid IDs and capacity", df.id.notna() & df.host_id.notna() & df.accommodates.gt(0)),
-    ]
-    keep = pd.Series(True, index=df.index)
-    print(f"{snapshot} | raw: {len(df)}")
-    for name, mask in filters:
-        keep &= mask
-        print(f"  {name}: {keep.sum()}")
-    scoped = df.loc[keep].copy()
-    if scoped.empty or scoped.id.duplicated().any():
-        raise ValueError(f"{snapshot}: empty cohort or duplicate listing IDs; inspect source data.")
-    return scoped
-
-
 def split_hosts(frame):
     splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
     left, right = next(splitter.split(frame, groups=frame.host_id))
