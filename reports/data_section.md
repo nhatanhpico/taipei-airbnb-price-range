@@ -1,5 +1,9 @@
 # Data and preprocessing (report draft)
 
+## Historical 1,370-count provenance
+
+The earliest proposal reference is commit `03a67f1` (November 9, 2026), `docs/proposal_revision.md:11`, proposing June-to-September counts of **1,143 training / 1,370 test**. The later former-scope cleaning notebook in `5033139` reproducibly yields **1,370 eligible September rows before splitting**, **1,066 train / 304 test before trimming**, and **1,054 train / 304 test after fit-only trimming**. The original calculation behind the proposed temporal test count remains **partially verified**, but is not a research blocker. The team-approved cohorts remain **742 March, 1,033 June, and 1,306 September**. The original proposal is unchanged.
+
 We use Inside Airbnb's detailed Taipei listings snapshots dated March 31, June 30, and September 28, 2026, under CC BY 4.0 with attribution to Inside Airbnb. The files contain 4,049, 6,419, and 6,367 listings respectively. Each has 90 columns and a unique listing ID. Scraping spanned March 31-April 2, June 30-July 2, and September 28-29 within the respective files. September is the primary research snapshot; March-to-June and June-to-September are separate planned backtests. The historical snapshots are present locally, so those tests are now feasible, but neither has been executed.
 
 The target is the **quoted nightly price per listing** (`price_quote_price_per_night`) for a proposed stay, rather than a transaction or realized revenue. No standalone currency column exists, but the embedded `price_quote_raw.quote.currency` is `TWD` for every eligible row in all three snapshots. Missing or invalid quoted targets are excluded. Raw missing nightly quotes are 16 in March, 482 in June, and 499 in September. The corresponding missing check-in dates are 2, 328, and 413. All three archives contain the date, host, room-type, district, capacity, and quote fields needed for the filter; no separate calendar archive is needed for this task.
