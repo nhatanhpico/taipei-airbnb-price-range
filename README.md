@@ -97,6 +97,19 @@ uv run jupyter lab
 
 The same `uv run` commands work in PowerShell; put each command on one line, because `\` continues a line only in Bash.
 
+**Validation (Member 3).** After step 4:
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run python src/validate_predictions.py --train 2026-06-30 --test 2026-09-28 \
+  --predictions data/processed/jun_sep_predictions.csv --metrics reports/metrics/jun_sep.csv
+```
+
+`validate_predictions.py` recomputes the seed-42 coverage, width and interval score from the predictions file with
+`src/evaluation.py` and compares them with the metrics file. For Mar → Jun use `--train 2026-03-31 --test 2026-06-30`;
+for the pilot leave out both. The check results are in [`reports/validation/validation_log.md`](reports/validation/validation_log.md).
+
 **Model outputs.** `--seeds N` runs host splits with seeds 42, 43, …, 42+N−1, so `--seeds 1` reproduces the original
 seed-42 results. Each run writes:
 

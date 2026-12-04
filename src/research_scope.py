@@ -68,7 +68,7 @@ def filter_snapshot(frame: pd.DataFrame, snapshot: str):
     )
     keep = pd.Series(True, index=df.index)
     counts = []
-    for stage, mask in zip(STAGES, masks):
+    for stage, mask in zip(STAGES, masks, strict=True):
         before = int(keep.sum())
         keep &= mask.fillna(False)
         counts.append(dict(snapshot=snapshot, stage=stage, before=before,
