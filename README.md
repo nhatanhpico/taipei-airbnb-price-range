@@ -16,41 +16,40 @@ The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22*
 
 ---
 
-## Where we stand (2026-12-04)
+## Where we stand (2026-12-08)
+
+**Final results:** [`reports/final_results.md`](reports/final_results.md) has the main findings, the model
+comparison table, coverage by price band and district with 95% confidence intervals, and a feature-importance
+check. Its figures and tables are in `reports/figures/EVAL_*`.
 
 **Member 1 data handoff:** [source and quality notes](docs/dataset-sharing.md),
 [report-ready Data section](reports/data_section.md),
 `data/processed/eligible_2026-{03-31,06-30,09-28}.parquet`, and
 `reports/three_snapshot_{filter_counts,quality,overlap}.csv`. The six older EDA
-figures describe the former cleaning scope; the selected-scope figure is
+figures (and `reports/EDA_Group13_Reviewed_Report.md`) describe the former cleaning scope. Notebooks 02 and 03
+now read notebook 01's selected-scope output, so rerunning 03 redraws them on the selected scope; the selected-scope figure is
 `reports/figures/selected_scope_price_and_district.png`.
 
-PowerShell from the repository root:
-
-```powershell
-.\.venv\Scripts\python.exe src\preprocess_snapshots.py
-.\.venv\Scripts\python.exe src\plot_selected_eda.py
-```
-
-Git Bash from the repository root:
+From the repository root (macOS, Linux, PowerShell or Git Bash):
 
 ```bash
-./.venv/Scripts/python.exe src/preprocess_snapshots.py
-./.venv/Scripts/python.exe src/plot_selected_eda.py
+uv run python src/preprocess_snapshots.py
+uv run python src/plot_selected_eda.py
 ```
 
-Both commands use the existing environment and only rebuild data/EDA artifacts;
+Both commands use the locked environment and only rebuild data/EDA artifacts;
 they do not train or evaluate a model. See the Data section for the remaining
 temporal leakage checks.
 
 | | Status |
 |---|---|
 | ✅ | **Sep 2026 snapshot** is downloaded, checked against the recorded SHA-256 manifest, and filed in `data/raw/2026-09-28/`. Selected scope filtering now uses `src/research_scope.py`; the earlier interim cleaned file and six EDA figures describe the former scope. |
-| ✅ | **Split check, baselines and shared evaluation** in `notebooks/02_split_baseline_MJ.ipynb`. The host-grouped split (seed 42) is made in the cleaning notebook, and 02 checks that no host is on both sides. Score models with `src/evaluation.py`: `evaluate()` for a price (RMSE, MAE and R² on log price, plus MAE in TWD), `evaluate_interval()` and `interval_by_group()` for a range (coverage and width, overall and by district or price level). On the Sep development split, the median baseline has MAE 1,087 TWD and R² ≈ 0; one P10 to P90 range for every listing covers 84.5% and is 4,460 TWD wide. |
+| ✅ | **Split check, baselines and shared evaluation** in `notebooks/02_split_baseline_MJ.ipynb`. The host-grouped split (seed 42) is made in the cleaning notebook, and 02 checks that no host is on both sides. Score models with `src/evaluation.py`: `evaluate()` for a price (RMSE, MAE and R² on log price, plus MAE in TWD), `evaluate_interval()` and `interval_by_group()` for a range (coverage and width, overall and by district or price level). On the Sep development split (selected scope, the pilot's 340 seed-42 test listings), the median baseline has MAE 1,330 TWD and R² ≈ 0; one P10 to P90 range for every listing covers 79.7% and is 4,305 TWD wide. The former Sun–Thu scope gave 1,087 TWD, 84.5% and 4,460 TWD. |
 | ✅ | Repo layout, [data dictionary](data/data_dictionary.csv), downloader script and a locked `uv` environment exist. The GitHub repo is **private** (`nhatanhpico/taipei-airbnb-price-range`), because `docs/` holds the proposal PDF with student IDs. The owner adds teammates under *Settings → Collaborators*. |
 | ✅ | **September pilot completed.** On 340 listings from 64 held-out hosts (seed 42), CQR with reviews covered 280 quotes (82.4%). [Pilot metrics](reports/sep-pilot-metrics.csv) include the district and price-band breakdowns. |
 | ✅ | **March, June and September detailed listings are local and checksum recorded.** Selected-scope eligible pre-split cohorts and counts are in `data/processed/` and `reports/three_snapshot_*.csv`. |
 | ✅ | **Both chronological backtests and a 20-seed pilot are done** (`src/price_intervals.py --seeds 20`). Averaged over 20 fit/calibration host splits, CQR with reviews covers 80.4% (Mar → Jun), 85.5% (Jun → Sep) and 79.5% (Sep pilot). Coverage is reported by district, observed-price band and whether a test listing or its host was already in the training snapshot. The Mondrian CQR extension did not meet its pre-set success criterion. Results are in [`reports/metrics/`](reports/metrics/) and [§5](#backtest-results-20-seeds). |
+| ✅ | **Final evaluation done** (`src/final_results.py`). CQR with reviews meets the 80% target on average: 80.4% (95% CI 75.6–84.7%) for Mar → Jun, 85.5% (82.2–88.7%, conservative) for Jun → Sep and 79.5% (74.7–83.5%) for the pilot. Cheap listings stay under-covered (63–72%) in every setting. Size and layout features dominate the permutation importance. See [final results](reports/final_results.md). |
 | ✅ | **Approved scope:** all occupied nights Monday–Friday, excluding official DGPA holidays and including ordinary holiday eves. `src/research_scope.py` is shared by notebook 01 and the pilot script. The former Sun–Thu plus holiday-eve rule produced 1,370 September rows before trimming; the selected rule produces 1,306. The original calculation behind the proposal's “1,370 test” figure is partially verified and is not a research blocker; see the Data section. |
 
 ---
@@ -91,6 +90,9 @@ uv run python src/price_intervals.py --train 2026-06-30 --test 2026-09-28 --seed
 uv run python src/price_intervals.py --seeds 20 \
   --metrics reports/metrics/pilot.csv --predictions data/processed/pilot_predictions.csv
 
+# 5. final results: comparison table, subgroup coverage with 95% CIs, feature importance (~1 min)
+uv run python src/final_results.py
+
 # notebooks
 uv run jupyter lab
 ```
@@ -126,6 +128,11 @@ In a backtest the test quarter is fixed, so the seed only changes the fit/calibr
 randomness. In the pilot it also changes which hosts are held out for testing. `reports/sep-pilot-metrics.csv` is
 the original seed-42 pilot output in the older format.
 
+**Final results (Member 4).** `src/final_results.py` reads `reports/metrics/` and refits seeds 42–61, because
+the confidence intervals need listing-level hits for every seed. It stops if any refit differs from a saved
+metric row. It writes `reports/figures/EVAL_02`–`EVAL_05` and the tables behind them, and caches the hits in
+`data/processed/final_results/`, which is not in git.
+
 To add a package, run `uv add <package>` and commit **both** `pyproject.toml` and `uv.lock`.
 
 ## 3. Repository layout
@@ -149,16 +156,27 @@ final_project/
 │   │       └── SHA256SUMS            ← recorded source checksums
 │   ├── interim/                      ← cleaned or filtered tables (not in git)
 │   └── processed/                    ← eligible pre-split cohorts tracked; predictions ignored
-├── notebooks/                        ← 01_eda, 02_baselines, 03_cqr … (see §6)
+├── notebooks/                        ← 01 cleaning, 02 split and baselines, 03 EDA, 04 coverage bands (see §6)
 ├── src/
 │   ├── download_data.py              ← fetch a snapshot from Inside Airbnb
-│   ├── price_intervals.py            ← fit, calibrate and evaluate price intervals
+│   ├── research_scope.py             ← shared scope filters (weekday, holiday, 30-day rules)
+│   ├── preprocess_snapshots.py       ← eligible cohorts and filter counts for the three snapshots
+│   ├── plot_selected_eda.py          ← selected-scope EDA figure
+│   ├── price_intervals.py            ← fit, calibrate and evaluate price intervals (B0, B1, CQR, Mondrian)
+│   ├── validate_predictions.py       ← independent recomputation of the seed-42 metrics
+│   ├── final_results.py              ← model comparison, subgroup coverage CIs, feature importance
 │   ├── make_data_dictionary.py       ← regenerate the dictionary and run the schema check
 │   └── evaluation.py                 ← shared scoring: evaluate() for a price, evaluate_interval() for a range
+├── tests/                            ← pytest checks: scope, splits, leakage, CQR, validation
 ├── models/                           ← saved models (not in git)
+├── slides/                           ← slide exports
 └── reports/
+    ├── final_results.md              ← main findings, comparison table and figures (Member 4)
+    ├── data_section.md               ← report-ready Data section (Member 1)
+    ├── drafts/                       ← setup and limitations draft (Member 3)
+    ├── validation/                   ← recomputation checks and validation log (Member 3)
     ├── metrics/                      ← per-seed and summary metrics for each run (see §2, step 4)
-    └── figures/                      ← figures for the report and slides
+    └── figures/                      ← EDA_* and EVAL_* figures and tables for the report and slides
 ```
 
 The March and June detailed listings and September's seven source files are included in this branch, with exact-file ignore exceptions. Other raw and generated files remain ignored. See [dataset documentation](docs/dataset-sharing.md) for the limits of historical download provenance.
@@ -332,9 +350,11 @@ shortfalls defined by true price. The model predicts cheap listings as mid-price
 too high whichever predicted-price group they fall into. The low-price shortfall therefore comes from the
 B1 predictions, not from how they are calibrated.
 
-**Evaluation** *(carried over from the PDF; the revision does not restate it, so please confirm)*: empirical
-coverage against the 80% target and interval width, for each backtest, broken down by district and by price level.
-`evaluate_interval()` and `interval_by_group()` in `src/evaluation.py` compute these.
+**Evaluation.** Empirical coverage against the 80% target, interval width and interval score, for each backtest
+and the pilot, broken down by district and by price level, with 95% confidence intervals over seeds and test
+hosts. `evaluate_interval()` and `interval_by_group()` in `src/evaluation.py` compute the per-split metrics.
+`src/final_results.py` computes the CIs, and [`reports/final_results.md`](reports/final_results.md) states what
+they show about the 80% target.
 
 **Rule for everything that learns from data:** the trimming thresholds, the top-60 amenity list, B0's percentiles,
 imputation values and category encodings are all fitted on the **training snapshot only**, then applied unchanged

@@ -1,0 +1,92 @@
+feature,gain_share
+accommodates,0.07544726400537179
+host_tenure_months,0.06538273271679378
+longitude,0.05472292836637081
+days_since_review,0.04938670719862852
+latitude,0.04908091442889719
+reviews_per_month,0.048371776432179533
+review_scores_rating,0.04292350061213944
+number_of_reviews,0.039652418785242324
+review_scores_cleanliness,0.03790822092769328
+host_listings_count,0.03600919902300978
+review_scores_value,0.035601490772657375
+calculated_host_listings_count,0.03447110567190885
+bedrooms,0.03322646786099965
+bathrooms,0.03300771212196589
+review_scores_location,0.030984744849823376
+review_scores_checkin,0.030733254742758676
+number_of_reviews_ltm,0.02869192829663547
+review_scores_accuracy,0.02506811392439582
+beds,0.024955552595489
+review_scores_communication,0.02052012710985433
+amenity: Dishes and silverware,0.00940340307085952
+amenity: Kitchen,0.009028062149176955
+amenity: Dedicated workspace,0.007935915127236317
+superhost,0.007448256895222572
+amenity: Washer,0.006433894023181784
+amenity: First aid kit,0.006364226834057532
+amenity: Room-darkening shades,0.006012760764157605
+amenity: Iron,0.005999882593478482
+amenity: Mini fridge,0.0058986919458412345
+amenity: Fire extinguisher,0.005102151294927132
+amenity: Private entrance,0.004908541421900556
+amenity: Long term stays allowed,0.004837806892755788
+number_of_reviews_l30d,0.0048330726413439605
+amenity: Bed linens,0.00457698088556227
+amenity: Drying rack for clothing,0.004548051707591575
+amenity: Cooking basics,0.004536314483248831
+amenity: Self check-in,0.004207135073432295
+amenity: Laundromat nearby,0.004173742776829319
+amenity: Carbon monoxide alarm,0.004022250834970169
+amenity: Refrigerator,0.003928005464946678
+amenity: Hangers,0.0037895923688013146
+amenity: Free dryer – In unit,0.003768506991829504
+amenity: Elevator,0.0037517794076335994
+amenity: Exterior security cameras on property,0.003652523127181188
+amenity: Hot water kettle,0.0035911128080569565
+amenity: Freezer,0.0034476728919313527
+amenity: Heating,0.0033490257921767763
+amenity: Cleaning available during stay,0.003317761002801343
+amenity: Shower gel,0.0032745787406409433
+amenity: Microwave,0.00327415294862312
+amenity: Cleaning products,0.0031241611896700326
+neighbourhood_cleansed,0.003088734832534526
+amenity: Dining table,0.0028834357981513377
+amenity: Extra pillows and blankets,0.002775958824490079
+amenity: TV,0.0026691405797534358
+amenity: Luggage dropoff allowed,0.0024726998819794596
+amenity: Essentials,0.002426450354451372
+amenity: Portable fans,0.002329482821561378
+amenity: Body soap,0.002323045658013066
+amenity: Air conditioning,0.002312679798005296
+amenity: Paid parking off premises,0.00226528014524144
+amenity: Ethernet connection,0.002216975473095852
+amenity: Clothing storage,0.002093339325157643
+amenity: Bidet,0.00201980060982276
+amenity: AC - split type ductless system,0.0019681646768981106
+amenity: Baby bath - available upon request,0.0019590780534359327
+amenity: Single level home,0.0019029511283454286
+amenity: Window guards,0.001810652327243625
+amenity: Host greets you,0.0017569468537863195
+amenity: Stove,0.00163810433749359
+amenity: Free washer – In unit,0.0014961933736177108
+amenity: Crib,0.0014924786999609989
+amenity: Bathtub,0.0014807651559225045
+amenity: TV with standard cable,0.0014163329478814718
+amenity: Lockbox,0.0013436950630385412
+amenity: Baby bath,0.001183915629556432
+amenity: Shampoo,0.0010864796769271645
+amenity: Dryer,0.0010606962141652878
+amenity: Paid parking on premises,0.0008377084498284693
+property_type,0.0007475403301944365
+amenity: Smoke alarm,0.000740772256281625
+amenity: Keypad,0.0007333922433180836
+amenity: Patio or balcony,0.0007248865476569277
+amenity: Paid dryer – In building,0.0006761835857035728
+amenity: Kitchenette,0.00039430172054430847
+amenity: Smart lock,0.0003285952396732857
+amenity: Hot water,0.00031438056372992413
+amenity: Hair dryer,4.8604500492358235e-05
+amenity: Wifi,3.0307727305404907e-05
+missing_review_score,0.0
+shared_bath,0.0
