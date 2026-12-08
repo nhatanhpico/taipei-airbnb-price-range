@@ -1,9 +1,9 @@
 """Run Group 13's September pilot or a chronological Taipei price-range backtest."""
 import argparse
-from collections import Counter
 import json
-from pathlib import Path
 import sys
+from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -61,7 +61,7 @@ def feature_frames(parts, with_reviews):
     levels = {col: sorted(fit[col].dropna().unique()) for col in CATEGORIES}
     frames = []
     for df in parts:
-        def numeric(col):
+        def numeric(col, df=df):
             return pd.to_numeric(df[col], errors="coerce")
 
         x = df[SIZE_HOST_LOCATION].apply(pd.to_numeric, errors="coerce").copy()
@@ -86,7 +86,7 @@ def feature_frames(parts, with_reviews):
             x["missing_review_score"] = x.review_scores_rating.isna().astype(int)
         sets = df.amenities.map(amenities)
         for i, amenity in enumerate(vocab):
-            x[f"amenity_{i}"] = sets.map(lambda s: amenity in s)
+            x[f"amenity_{i}"] = sets.map(lambda s, a=amenity: a in s)
         frames.append(x)
     return frames
 
@@ -100,7 +100,7 @@ def quantile_bounds(parts, with_reviews, seed):
         model.fit(xfit, np.log(parts[0][LABEL]))
         predictions.append((model.predict(xcal), model.predict(xtest)))
     # Sort crossing independently fitted quantiles before calibration and evaluation.
-    return [np.sort(np.column_stack(pair), axis=1) for pair in zip(*predictions)]
+    return [np.sort(np.column_stack(pair), axis=1) for pair in zip(*predictions, strict=True)]
 
 
 def cqr_correction(cal, y):
