@@ -91,13 +91,20 @@ def feature_frames(parts, with_reviews):
     return frames
 
 
-def quantile_bounds(parts, with_reviews, seed):
-    xfit, xcal, xtest = feature_frames(parts, with_reviews)
-    predictions = []
+def fit_quantile_models(xfit, y_fit, seed):
+    """B1: one LightGBM quantile model per bound (P10, P90), trained on log price."""
+    models = []
     for quantile in (0.1, 0.9):
         model = LGBMRegressor(objective="quantile", alpha=quantile, n_estimators=100,
                               num_leaves=15, random_state=seed, n_jobs=1, verbosity=-1)
-        model.fit(xfit, np.log(parts[0][LABEL]))
+        models.append(model.fit(xfit, np.log(y_fit)))
+    return models
+
+
+def quantile_bounds(parts, with_reviews, seed):
+    xfit, xcal, xtest = feature_frames(parts, with_reviews)
+    predictions = []
+    for model in fit_quantile_models(xfit, parts[0][LABEL], seed):
         predictions.append((model.predict(xcal), model.predict(xtest)))
     # Sort crossing independently fitted quantiles before calibration and evaluation.
     return [np.sort(np.column_stack(pair), axis=1) for pair in zip(*predictions, strict=True)]
