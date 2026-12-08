@@ -47,3 +47,21 @@ The small differences are floating-point rounding. I did not test macOS or Colab
 
 - Many backtest test listings were already in the training snapshot: 390 / 1,033 in June and 730 / 1,306 in September. They are covered more often than listings of new hosts.
 - Zhongzheng and Datong only have 11–18 calibration listings, so district Mondrian CQR always uses the overall correction there.
+
+## 6. Re-check after the final results (Dec 8)
+
+Branch checked: `main` after PRs #6, #7 and #8 were merged.
+
+| Check | Result |
+|---|---|
+| macOS (Apple silicon), `uv sync`, 20 seeds, all three runs | Same listing and covered counts as `reports/metrics/`, max difference 2.6e-11 |
+| `uv run pytest` | 53 passed (49 above + 4 in `tests/test_final_results.py`) |
+| `uv run ruff check .` | passed |
+| `src/final_results.py` refit check | All 3,920 per-seed metric rows reproduced (covered counts equal, widths within 1e-9) |
+| `src/final_results.py` from an empty cache, run twice | Byte-identical tables and figures |
+| Notebooks 01–04 executed with `jupyter nbconvert --execute` | All run. 02 and 03 now read `listings_clean_selected_2026-09-28.parquet` |
+| `src/preprocess_snapshots.py`, `src/plot_selected_eda.py` | Regenerated files identical to the tracked ones |
+
+`price_intervals.py` changed only by moving the LightGBM fit into `fit_quantile_models()`. The refit check above
+shows that the outputs are unchanged.
+

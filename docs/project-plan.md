@@ -1,5 +1,19 @@
 # Group 13 · Four-person work plan
 
+## Status on Tue, Dec 8, 2026
+
+| Milestone | Status | Where |
+|---|---|---|
+| Dec 3 · First checkpoint | ✅ Done | Inventory and data handoff (PR #5), pilot rerun, coverage-by-band slide (PR #4) |
+| Dec 7 · Data and scope ready | ✅ Done | Three snapshots, approved Monday–Friday scope, filter counts: `reports/three_snapshot_*.csv`, `reports/data_section.md` |
+| Dec 10 · Results review | ✅ Done early | 20-seed backtests and pilot (PR #6), independent validation and tests (PR #7), comparison table, subgroup CIs and feature importance (PR #8): `reports/final_results.md` |
+| Dec 14 · Presentation ready | 🟡 Report done; deck to do | Full written report: [`reports/final_report.md`](../reports/final_report.md). Still to do: the slide deck (figures `reports/figures/EVAL_02`–`EVAL_05` and `EDA_01`, `EDA_03`, `EDA_04` are ready to use) and the rehearsal |
+| Dec 15 or 22 · Course session | ⏳ | Confirm the slot |
+
+The missing-data fallback below was not needed: all three quarters were usable, so both backtests ran.
+
+---
+
 **First checkpoint — Thursday, Dec 3, 2026 (Taipei time).** Each person brings one item the group can inspect. All four can start today using the September snapshot, the [pilot metrics](../reports/sep-pilot-metrics.csv) and the [README rerun command](../README.md). The September pilot already runs. The next research question is whether its 80% nightly-price intervals hold up in a later quarter.
 
 The assignments below are proposed. Group members can swap roles at Thursday's check. The syllabus lists Dec 15 and Dec 22, so the team will prepare for Dec 15 while confirming its assigned session.
