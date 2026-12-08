@@ -1,7 +1,8 @@
 # Final results: does the 80% price range hold?
 
 Group 13 · Member 4 (Evaluation) · built from the 20-seed output of `src/price_intervals.py`
-(`reports/metrics/`), seeds 42–61. Regenerate everything here with `uv run python src/final_results.py`.
+(`reports/metrics/`), seeds 42–61. Regenerate everything here with `uv run python src/final_results.py`. The full written report is
+[`final_report.md`](final_report.md).
 
 ## Main findings
 
