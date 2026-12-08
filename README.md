@@ -16,7 +16,7 @@ The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22*
 
 ---
 
-## Where we stand (2026-12-03)
+## Where we stand (2026-12-04)
 
 **Member 1 data handoff:** [source and quality notes](docs/dataset-sharing.md),
 [report-ready Data section](reports/data_section.md),
@@ -48,8 +48,9 @@ temporal leakage checks.
 | ✅ | **Sep 2026 snapshot** is downloaded, checked against the recorded SHA-256 manifest, and filed in `data/raw/2026-09-28/`. Selected scope filtering now uses `src/research_scope.py`; the earlier interim cleaned file and six EDA figures describe the former scope. |
 | ✅ | **Split check, baselines and shared evaluation** in `notebooks/02_split_baseline_MJ.ipynb`. The host-grouped split (seed 42) is made in the cleaning notebook, and 02 checks that no host is on both sides. Score models with `src/evaluation.py`: `evaluate()` for a price (RMSE, MAE and R² on log price, plus MAE in TWD), `evaluate_interval()` and `interval_by_group()` for a range (coverage and width, overall and by district or price level). On the Sep development split, the median baseline has MAE 1,087 TWD and R² ≈ 0; one P10 to P90 range for every listing covers 84.5% and is 4,460 TWD wide. |
 | ✅ | Repo layout, [data dictionary](data/data_dictionary.csv), downloader script and a locked `uv` environment exist. The GitHub repo is **private** (`nhatanhpico/taipei-airbnb-price-range`), because `docs/` holds the proposal PDF with student IDs. The owner adds teammates under *Settings → Collaborators*. |
-| ✅ | **September pilot completed.** On 340 listings from 64 held-out hosts, CQR with reviews covered 280 quotes (82.4%). [Pilot metrics](reports/sep-pilot-metrics.csv) include the district and price-band breakdowns. |
-| ✅ | **March, June and September detailed listings are local and checksum recorded.** Selected-scope eligible pre-split cohorts and counts are in `data/processed/` and `reports/three_snapshot_*.csv`. Neither chronological backtest has been run. |
+| ✅ | **September pilot completed.** On 340 listings from 64 held-out hosts (seed 42), CQR with reviews covered 280 quotes (82.4%). [Pilot metrics](reports/sep-pilot-metrics.csv) include the district and price-band breakdowns. |
+| ✅ | **March, June and September detailed listings are local and checksum recorded.** Selected-scope eligible pre-split cohorts and counts are in `data/processed/` and `reports/three_snapshot_*.csv`. |
+| ✅ | **Both chronological backtests and a 20-seed pilot are done** (`src/price_intervals.py --seeds 20`). Averaged over 20 fit/calibration host splits, CQR with reviews covers 80.4% (Mar → Jun), 85.5% (Jun → Sep) and 79.5% (Sep pilot). Coverage is reported by district, observed-price band and whether a test listing or its host was already in the training snapshot. The Mondrian CQR extension did not meet its pre-set success criterion. Results are in [`reports/metrics/`](reports/metrics/) and [§5](#backtest-results-20-seeds). |
 | ✅ | **Approved scope:** all occupied nights Monday–Friday, excluding official DGPA holidays and including ordinary holiday eves. `src/research_scope.py` is shared by notebook 01 and the pilot script. The former Sun–Thu plus holiday-eve rule produced 1,370 September rows before trimming; the selected rule produces 1,306. The original calculation behind the proposal's “1,370 test” figure is partially verified and is not a research blocker; see the Data section. |
 
 ---
@@ -82,14 +83,35 @@ cd data/raw/2026-09-28 && shasum -a 256 -c SHA256SUMS && cd ../../..   # Linux: 
 # 3. (re)build the data dictionary; also reports schema problems in any snapshot
 uv run python src/make_data_dictionary.py 2026-09-28
 
-# 4. reproduce the September pilot, including subgroup metrics
-uv run python src/price_intervals.py --predictions data/processed/sep-pilot.csv --metrics reports/sep-pilot-metrics.csv
-
-# For a quarterly backtest, pass --train and --test with the two actual snapshot folder dates.
+# 4. models: the two chronological backtests and the September pilot, 20 host splits each (~15 s per run)
+uv run python src/price_intervals.py --train 2026-03-31 --test 2026-06-30 --seeds 20 \
+  --metrics reports/metrics/mar_jun.csv --predictions data/processed/mar_jun_predictions.csv
+uv run python src/price_intervals.py --train 2026-06-30 --test 2026-09-28 --seeds 20 \
+  --metrics reports/metrics/jun_sep.csv --predictions data/processed/jun_sep_predictions.csv
+uv run python src/price_intervals.py --seeds 20 \
+  --metrics reports/metrics/pilot.csv --predictions data/processed/pilot_predictions.csv
 
 # notebooks
 uv run jupyter lab
 ```
+
+The same `uv run` commands work in PowerShell; put each command on one line, because `\` continues a line only in Bash.
+
+**Model outputs.** `--seeds N` runs host splits with seeds 42, 43, …, 42+N−1, so `--seeds 1` reproduces the original
+seed-42 results. Each run writes:
+
+- `reports/metrics/<run>.csv`: one row per seed × model × subgroup (`seed, model, grouping, subgroup, listings,
+  covered, coverage, mean_width_twd, mean_score_twd`). `grouping` is `overall`, `district`, `price_band`
+  (observed price vs fit-set quartiles) or `returning` (`same listing`, `same host` or `new host` relative to the
+  training snapshot).
+- `reports/metrics/<run>_summary.csv`: the same subgroups averaged over seeds, with the standard deviation, minimum
+  and maximum of coverage and the mean and standard deviation of width and interval score.
+- `data/processed/<run>_predictions.csv` (not in git): seed-42 listing-level bounds for every model, with the
+  `returning` label. Rerun the commands above to regenerate it.
+
+In a backtest the test quarter is fixed, so the seed only changes the fit/calibration host split and LightGBM's
+randomness. In the pilot it also changes which hosts are held out for testing. `reports/sep-pilot-metrics.csv` is
+the original seed-42 pilot output in the older format.
 
 To add a package, run `uv add <package>` and commit **both** `pyproject.toml` and `uv.lock`.
 
@@ -121,7 +143,9 @@ final_project/
 │   ├── make_data_dictionary.py       ← regenerate the dictionary and run the schema check
 │   └── evaluation.py                 ← shared scoring: evaluate() for a price, evaluate_interval() for a range
 ├── models/                           ← saved models (not in git)
-└── reports/figures/                  ← figures for the report and slides
+└── reports/
+    ├── metrics/                      ← per-seed and summary metrics for each run (see §2, step 4)
+    └── figures/                      ← figures for the report and slides
 ```
 
 The March and June detailed listings and September's seven source files are included in this branch, with exact-file ignore exceptions. Other raw and generated files remain ignored. See [dataset documentation](docs/dataset-sharing.md) for the limits of historical download provenance.
@@ -228,6 +252,7 @@ All of this comes from the revised proposal. Items marked *(proposed)* are my re
 | **B0** | For each guest capacity, `[P10, P90]` of training prices. The pilot uses exact capacity matches, falling back to the overall fit-set percentiles for unseen capacities. |
 | **B1** | Two LightGBM models with `objective="quantile"` at α = 0.1 and 0.9, trained on log price. |
 | **Main (CQR)** | Split the training hosts into a *proper-training* set and a *calibration* set. Train B1 on the first. On the calibration set, compute the score `s = max(q_low − y, y − q_high)`. Let `Q` be the `⌈(n+1)(1−α)⌉`-th smallest of the `n` scores, with α = 0.2. The interval is `[q_low − Q, q_high + Q]`; convert it from log back to TWD. |
+| **Extension (Mondrian CQR)** | CQR with one `Q` per group instead of one overall, computed on the calibration listings of that group and applied to test listings in the same group. Two groupings: district, and quartiles of the predicted price (midpoint of the B1 log bounds, cut points from calibration listings only). Groups with fewer than 30 calibration listings use the overall `Q`. Built on B1 with reviews. |
 
 CQR's coverage guarantee assumes calibration and test listings are exchangeable. Hosts with many listings and a
 3-month shift in time both weaken that assumption, so **coverage on the Jun → Sep backtest is the real test**,
@@ -253,7 +278,46 @@ lower observed-price band, 160/172 (93.0%) in the middle and 44/63 (69.8%) in th
 These bands use fit-set price quartiles (TWD 2,014.59 and 3,778.73). By district, coverage
 was 65/84 in Zhongzheng, 25/29 in Datong and 190/227 in Wanhua.
 See the [full metrics](reports/sep-pilot-metrics.csv) for denominators and widths across models.
-Quarter-to-quarter coverage remains unmeasured.
+These figures come from a single host split (seed 42). Over 20 splits, pilot coverage for CQR with reviews
+averages 79.5% and ranges from 63.3% to 94.3% (below).
+
+### Backtest results (20 seeds)
+
+Each cell gives mean coverage ± standard deviation over seeds 42–61, with mean width in TWD in brackets.
+The backtests test on the full later snapshot (1,033 June and 1,306 September listings). Pilot test sets
+average 261 listings, because the held-out hosts change with the seed.
+
+| Model | Mar → Jun | Jun → Sep | Sep pilot |
+|---|---:|---:|---:|
+| B0 capacity | 68.6% ± 2.2 (2,916) | 75.4% ± 1.7 (2,974) | 76.2% ± 3.0 (2,858) |
+| B1 with reviews | 54.2% ± 1.2 (1,599) | 62.3% ± 1.2 (1,924) | 59.6% ± 6.0 (1,781) |
+| **CQR with reviews** | **80.4% ± 4.0 (2,684)** | **85.5% ± 4.3 (2,946)** | **79.5% ± 7.0 (2,553)** |
+| B1 without reviews | 54.5% ± 2.0 (1,569) | 63.2% ± 1.4 (1,833) | 59.2% ± 3.8 (1,727) |
+| CQR without reviews | 79.6% ± 5.0 (2,587) | 85.6% ± 3.2 (2,815) | 80.0% ± 6.5 (2,580) |
+| Mondrian CQR district | 80.3% ± 5.0 (2,698) | 84.4% ± 5.1 (2,956) | 80.0% ± 7.2 (2,570) |
+| Mondrian CQR pred band | 80.1% ± 4.3 (2,778) | 85.9% ± 3.4 (3,071) | 79.7% ± 6.0 (2,588) |
+
+Interval scores, minima and maxima are in `reports/metrics/<run>_summary.csv`. Main observations for CQR with reviews:
+
+- **Calibration works on average across quarters, but one split can miss by a lot.** In the backtests the test
+  set is fixed, so the 72–93% range across seeds comes only from which training hosts end up in the
+  calibration set.
+- **Listings already in the training data are covered more often.** 390 of the 1,033 June test listings and 730
+  of the 1,306 September ones also appear in the training snapshot. For Mar → Jun, coverage is 85.0% for those
+  listings and 76.5% for listings of new hosts. For Jun → Sep the figures are 86.0% and 83.5%.
+- **Low-priced listings fall short in every setting:** coverage in the lower observed-price band is 63.1%
+  (Mar → Jun), 71.5% (Jun → Sep) and 68.1% (pilot), while the middle band is over-covered (91.7–94.0%).
+- **Reviews barely matter** once intervals are calibrated: CQR with and without reviews differ by at most
+  one percentage point.
+
+**Mondrian CQR did not meet its success criterion.** Before the run, we required lower- and upper-band coverage
+to move closer to 80% in all three settings, with at most 10% more width. Width stayed within the limit
+(+0.3% to +4.2%), but no version moved both bands closer, and every change was under 2.5 percentage points,
+smaller than the seed-to-seed spread. Grouping by district hardly changes anything: Zhongzheng and Datong have
+only 11–27 calibration listings, so they always use the overall `Q`. Grouping by predicted price cannot fix
+shortfalls defined by true price. The model predicts cheap listings as mid-priced, so their intervals stay
+too high whichever predicted-price group they fall into. The low-price shortfall therefore comes from the
+B1 predictions, not from how they are calibrated.
 
 **Evaluation** *(carried over from the PDF; the revision does not restate it, so please confirm)*: empirical
 coverage against the 80% target and interval width, for each backtest, broken down by district and by price level.

@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
@@ -23,8 +24,13 @@ SIZE_HOST_LOCATION = [
     "calculated_host_listings_count",
 ]
 CATEGORIES = ["neighbourhood_cleansed", "property_type"]
-def split_hosts(frame):
-    splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
+METRIC_COLUMNS = [
+    "model", "grouping", "subgroup", "listings", "covered", "coverage", "mean_width_twd", "mean_score_twd",
+]
+
+
+def split_hosts(frame, seed):
+    splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=seed)
     left, right = next(splitter.split(frame, groups=frame.host_id))
     return frame.iloc[left], frame.iloc[right]
 
@@ -61,7 +67,10 @@ def feature_frames(parts, with_reviews):
         x = df[SIZE_HOST_LOCATION].apply(pd.to_numeric, errors="coerce").copy()
         x["bedrooms"] = x.bedrooms.fillna(0)
         baths = df["bathrooms_text"].astype("string").str.lower()
-        x["bathrooms"] = pd.to_numeric(baths.str.extract(r"(\d+(?:\.\d+)?)", expand=False))
+        # Force float: an all-integer partition would otherwise become Int64 and reject the 0.5 below.
+        x["bathrooms"] = pd.to_numeric(
+            baths.str.extract(r"(\d+(?:\.\d+)?)", expand=False), errors="coerce"
+        ).astype(float)
         x.loc[baths.str.contains("half", na=False), "bathrooms"] = 0.5
         x["shared_bath"] = baths.str.contains("shared").astype(float)
         x["superhost"] = df.host_is_superhost.map({"t": 1., "f": 0.})
@@ -82,12 +91,12 @@ def feature_frames(parts, with_reviews):
     return frames
 
 
-def quantile_bounds(parts, with_reviews):
+def quantile_bounds(parts, with_reviews, seed):
     xfit, xcal, xtest = feature_frames(parts, with_reviews)
     predictions = []
     for quantile in (0.1, 0.9):
         model = LGBMRegressor(objective="quantile", alpha=quantile, n_estimators=100,
-                              num_leaves=15, random_state=42, n_jobs=1, verbosity=-1)
+                              num_leaves=15, random_state=seed, n_jobs=1, verbosity=-1)
         model.fit(xfit, np.log(parts[0][LABEL]))
         predictions.append((model.predict(xcal), model.predict(xtest)))
     # Sort crossing independently fitted quantiles before calibration and evaluation.
@@ -102,13 +111,72 @@ def cqr_correction(cal, y):
     return np.partition(scores, rank - 1)[rank - 1]
 
 
-def evaluate(models, test, fit):
+def apply_cqr(test_bounds, delta):
+    """Widen (or, for a negative correction, shrink) log bounds by `delta`.
+
+    `delta` is one number or one value per test listing (for Mondrian CQR).
+    An interval that would shrink past empty collapses to its midpoint.
+    """
+    delta = np.broadcast_to(delta, len(test_bounds))
+    half = (test_bounds[:, 1] - test_bounds[:, 0]) / 2
+    adj = np.maximum(delta, -half)
+    out = test_bounds + np.column_stack((-adj, adj))
+    collapsed = delta <= -half
+    out[collapsed] = test_bounds[collapsed].mean(axis=1, keepdims=True)
+    return out
+
+
+MONDRIAN_MIN_GROUP = 30  # fixed before seeing test results; smaller groups use the global correction
+
+
+def mondrian_delta(cal_bounds, y_cal, cal_groups, test_groups, min_size=MONDRIAN_MIN_GROUP):
+    """Group-conditional (Mondrian) CQR: one correction per group, learned on calibration rows.
+
+    Returns one correction per test listing and a {group: (calibration n, correction or None)}
+    log; None means the group was too small (or unseen) and used the global correction.
+    """
+    cal_groups, test_groups = np.asarray(cal_groups), np.asarray(test_groups)
+    fallback = cqr_correction(cal_bounds, y_cal)
+    delta = np.full(len(test_groups), fallback)
+    used = {}
+    for group in np.unique(np.concatenate([cal_groups, test_groups])):
+        mask = cal_groups == group
+        if mask.sum() >= min_size:
+            group_delta = cqr_correction(cal_bounds[mask], y_cal[mask])
+            delta[test_groups == group] = group_delta
+            used[group] = (int(mask.sum()), group_delta)
+        else:
+            used[group] = (int(mask.sum()), None)
+    return delta, used
+
+
+def predicted_band(cal_bounds, test_bounds):
+    """Quartile of the predicted (log) price midpoint; cut points come from calibration rows only.
+
+    Uses predictions, never true prices, so it is available at prediction time.
+    """
+    cal_mid, test_mid = cal_bounds.mean(axis=1), test_bounds.mean(axis=1)
+    cuts = np.quantile(cal_mid, [0.25, 0.5, 0.75])
+    labels = np.array(["Q1", "Q2", "Q3", "Q4"])
+    return labels[np.digitize(cal_mid, cuts)], labels[np.digitize(test_mid, cuts)]
+
+
+def returning_status(test, train):
+    """Label test listings by whether the training data already contained them or their host."""
+    return np.select(
+        [test.id.isin(train.id), test.host_id.isin(train.host_id)],
+        ["same listing", "same host"], default="new host",
+    )
+
+
+def evaluate(models, test, fit, train, verbose=True):
     y = test[LABEL].to_numpy()
     p25, p75 = fit[LABEL].quantile([0.25, 0.75])
     groups = pd.DataFrame({
         "overall": "all",
         "district": test.neighbourhood_cleansed,
         "price_band": np.select([y <= p25, y > p75], ["lower", "upper"], default="middle"),
+        "returning": returning_status(test, train),
     }, index=test.index)
     tables = []
     for name, bounds in models.items():
@@ -124,15 +192,79 @@ def evaluate(models, test, fit):
                 mean_width_twd=("width", "mean"), mean_score_twd=("score", "mean"),
             ).rename_axis("subgroup").reset_index()
             tables.append(summary.assign(model=name, grouping=group))
-        print(f"{name:22s} {len(y):5d} {hits.mean():9.1%} {width.mean():12,.0f} {score.mean():13,.0f}")
-    print(f"Observed price bands use fit quartiles: lower ≤ {p25:,.2f} TWD, upper > {p75:,.2f} TWD.")
-    return pd.concat(tables, ignore_index=True)[[
-        "model", "grouping", "subgroup", "listings", "covered", "coverage", "mean_width_twd", "mean_score_twd",
-    ]]
+        if verbose:
+            print(f"{name:24s} {len(y):5d} {hits.mean():9.1%} {width.mean():12,.0f} {score.mean():13,.0f}")
+    if verbose:
+        print(f"Observed price bands use fit quartiles: lower ≤ {p25:,.2f} TWD, upper > {p75:,.2f} TWD.")
+    return pd.concat(tables, ignore_index=True)[METRIC_COLUMNS]
+
+
+def run_once(snapshot, test, seed, verbose=False):
+    """Fit and calibrate every model for one seed.
+
+    Pilot (`test is None`): the seed also picks the held-out test hosts.
+    Backtest: the test quarter is fixed; the seed only changes the fit/calibration
+    host split and LightGBM's randomness.
+    """
+    if test is None:
+        train, test = split_hosts(snapshot, seed)
+    else:
+        train = snapshot
+    fit, cal = split_hosts(train, seed)
+    qlo, qhi = fit[LABEL].quantile([0.005, 0.995])
+    fit = fit.loc[fit[LABEL].between(qlo, qhi)]
+    if verbose:
+        status = pd.Series(returning_status(test, train)).value_counts()
+        print(f"Seed {seed} | after fit-only trimming: fit={len(fit)} cal={len(cal)} test={len(test)}")
+        print(f"Distinct hosts: fit={fit.host_id.nunique()} cal={cal.host_id.nunique()} test={test.host_id.nunique()}")
+        print("Test listings vs the training snapshot: "
+              + ", ".join(f"{k} {v}" for k, v in status.items()))
+        print(f"{'model':24s} {'n':>5s} {'coverage':>9s} {'avg width $':>12s} {'avg score $':>13s}  (TWD)")
+    by_capacity = fit.groupby("accommodates")[LABEL].quantile([0.1, 0.9]).unstack()
+    b0 = by_capacity.reindex(test.accommodates).fillna(fit[LABEL].quantile([0.1, 0.9]))
+    models = {"B0 capacity": b0.to_numpy()}
+    for reviews in (True, False):
+        cal_bounds, test_bounds = quantile_bounds((fit, cal, test), reviews, seed)
+        y_cal = np.log(cal[LABEL].to_numpy())
+        delta = cqr_correction(cal_bounds, y_cal)
+        tag = "with reviews" if reviews else "no reviews"
+        models[f"B1 {tag}"] = np.exp(test_bounds)
+        models[f"CQR {tag}"] = np.exp(apply_cqr(test_bounds, delta))
+        if reviews:
+            # Extension: Mondrian CQR on the with-reviews B1, by district and by predicted price band.
+            cal_band, test_band = predicted_band(cal_bounds, test_bounds)
+            groupings = {
+                "district": (cal.neighbourhood_cleansed, test.neighbourhood_cleansed),
+                "pred band": (cal_band, test_band),
+            }
+            for label, (cal_groups, test_groups) in groupings.items():
+                group_delta, used = mondrian_delta(cal_bounds, y_cal, cal_groups, test_groups)
+                models[f"Mondrian CQR {label}"] = np.exp(apply_cqr(test_bounds, group_delta))
+                if verbose:
+                    detail = ", ".join(
+                        f"{g} n={n} " + (f"δ={d:+.3f}" if d is not None else "→ global")
+                        for g, (n, d) in used.items()
+                    )
+                    print(f"  Mondrian {label} (global δ={delta:+.3f}): {detail}")
+    return models, test, fit, train
+
+
+def summarize(by_seed):
+    """Mean, spread and range of each metric across seeds, per model and subgroup."""
+    return by_seed.groupby(["model", "grouping", "subgroup"], sort=False).agg(
+        seeds=("seed", "nunique"), listings_mean=("listings", "mean"),
+        coverage_mean=("coverage", "mean"), coverage_std=("coverage", "std"),
+        coverage_min=("coverage", "min"), coverage_max=("coverage", "max"),
+        width_mean=("mean_width_twd", "mean"), width_std=("mean_width_twd", "std"),
+        score_mean=("mean_score_twd", "mean"), score_std=("mean_score_twd", "std"),
+    ).reset_index()
 
 
 def run(args):
-    train = load_snapshot(args.raw_root, args.train)
+    if args.seeds < 1:
+        raise ValueError("--seeds must be at least 1")
+    snapshot = load_snapshot(args.raw_root, args.train)
+    test = None
     if args.test:
         train_month = pd.Timestamp(args.train).to_period("M")
         if pd.Timestamp(args.test).to_period("M") != train_month + 3:
@@ -140,48 +272,49 @@ def run(args):
         test = load_snapshot(args.raw_root, args.test)
         print(f"Temporal backtest {args.train} → {args.test}")
     else:
-        train, test = split_hosts(train)
         print(f"Single-snapshot host-held-out pilot | {args.train}")
-    fit, cal = split_hosts(train)
-    qlo, qhi = fit[LABEL].quantile([0.005, 0.995])
-    fit = fit.loc[fit[LABEL].between(qlo, qhi)]
-    print(f"After fit-only trimming: fit={len(fit)} cal={len(cal)} test={len(test)}")
-    print(f"Distinct hosts: fit={fit.host_id.nunique()} cal={cal.host_id.nunique()} test={test.host_id.nunique()}")
-    print(f"Test listings with a fit host: {test.host_id.isin(fit.host_id).sum()}; "
-          f"with a fit listing ID: {test.id.isin(fit.id).sum()}")
-    print(f"{'model':22s} {'n':>5s} {'coverage':>9s} {'avg width $':>12s} {'avg score $':>13s}  (TWD)")
-    by_capacity = fit.groupby("accommodates")[LABEL].quantile([0.1, 0.9]).unstack()
-    b0 = by_capacity.reindex(test.accommodates).fillna(fit[LABEL].quantile([0.1, 0.9]))
-    models = {"B0 capacity": b0.to_numpy()}
-    for reviews in (True, False):
-        cal_bounds, test_bounds = quantile_bounds((fit, cal, test), reviews)
-        delta = cqr_correction(cal_bounds, np.log(cal[LABEL].to_numpy()))
-        # Use the signed correction. An empty shrunken interval becomes its midpoint.
-        half_width = (test_bounds[:, 1] - test_bounds[:, 0]) / 2
-        adjustment = np.maximum(delta, -half_width)
-        calibrated = test_bounds + np.column_stack((-adjustment, adjustment))
-        collapsed = delta <= -half_width
-        calibrated[collapsed] = test_bounds[collapsed].mean(axis=1, keepdims=True)
-        tag = "with reviews" if reviews else "no reviews"
-        models[f"B1 {tag}"] = np.exp(test_bounds)
-        models[f"CQR {tag}"] = np.exp(calibrated)
-    metrics = evaluate(models, test, fit)
+
+    # Seed 42 comes first, so --seeds 1 reproduces the original single-split results.
+    seeds = [42 + i for i in range(args.seeds)]
+    tables = []
+    for seed in seeds:
+        first = seed == seeds[0]
+        models, test_set, fit, train = run_once(snapshot, test, seed, verbose=first)
+        tables.append(evaluate(models, test_set, fit, train, verbose=first).assign(seed=seed))
+        if first and args.predictions:
+            output = test_set[["id", "host_id", "neighbourhood_cleansed", "accommodates", LABEL]].copy()
+            output["returning"] = returning_status(test_set, train)
+            output["seed"] = seed
+            for name, bounds in models.items():
+                output[f"{name} low"], output[f"{name} high"] = bounds.T
+            args.predictions.parent.mkdir(exist_ok=True, parents=True)
+            output.to_csv(args.predictions, index=False)
+    by_seed = pd.concat(tables, ignore_index=True)[["seed", *METRIC_COLUMNS]]
+    summary = summarize(by_seed)
+
+    if len(seeds) > 1:
+        overall = summary[summary.grouping == "overall"]
+        print(f"\nAcross {len(seeds)} seeds ({seeds[0]}–{seeds[-1]}), overall test metrics:")
+        print(f"{'model':24s} {'coverage mean ± sd':>19s} {'min–max':>14s} {'avg width $':>12s} {'avg score $':>12s}")
+        for row in overall.itertuples():
+            print(f"{row.model:24s} {row.coverage_mean:11.1%} ± {row.coverage_std:4.1%} "
+                  f"{row.coverage_min:6.1%}–{row.coverage_max:5.1%} {row.width_mean:12,.0f} {row.score_mean:12,.0f}")
+
     if args.metrics:
         args.metrics.parent.mkdir(exist_ok=True, parents=True)
-        metrics.to_csv(args.metrics, index=False)
-    if args.predictions:
-        output = test[["id", "host_id", "neighbourhood_cleansed", "accommodates", LABEL]].copy()
-        for name, bounds in models.items():
-            output[f"{name} low"], output[f"{name} high"] = bounds.T
-        args.predictions.parent.mkdir(exist_ok=True, parents=True)
-        output.to_csv(args.predictions, index=False)
+        by_seed.to_csv(args.metrics, index=False)
+        summary.to_csv(args.metrics.with_name(f"{args.metrics.stem}_summary.csv"), index=False)
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles otherwise crash on "≤" and "→"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train", default="2026-09-28", help="Earlier snapshot folder (or pilot snapshot)")
     parser.add_argument("--test", help="Later snapshot folder; omit for a single-snapshot pilot")
     parser.add_argument("--raw-root", type=Path, default=ROOT / "data/raw")
-    parser.add_argument("--predictions", type=Path, help="Optional listing-level CSV for evaluation and plots")
-    parser.add_argument("--metrics", type=Path, help="Optional CSV with overall, district and observed-price-band metrics")
+    parser.add_argument("--seeds", type=int, default=1,
+                        help="Number of host splits to run, seeds 42, 43, …; 1 reproduces the original results")
+    parser.add_argument("--predictions", type=Path, help="Optional listing-level CSV for the first seed (42)")
+    parser.add_argument("--metrics", type=Path,
+                        help="Optional per-seed metrics CSV; a <name>_summary.csv across seeds is written next to it")
     run(parser.parse_args())
