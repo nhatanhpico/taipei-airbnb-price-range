@@ -1,13 +1,23 @@
 % Owner: P1
 % About: 0.4 page
-% Ideas: what worked and what did not; then future work, in the same section.
-% Calibration per district and per predicted-price quartile was already tried (Mondrian CQR, in the
-% Method section) and did not fix the cheap listings, so it is better not framed as future work.
-% Layout inside the section: your choice.
+% Numbers: EVAL_02_model_comparison.md, EVAL_coverage_ci_by_subgroup.csv
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-\TODO{P1}{Summary.}
+We studied whether 80\% price ranges for Taipei Airbnb homes stay reliable one quarter after they are fitted.
+On average they do, provided the model is calibrated.
+LightGBM quantiles alone cover 54--62\% of quoted prices, while CQR covers 80.4\% and 85.5\% in the two chronological backtests and 79.5\% in the pilot.
+CQR ranges are also narrower on average than those of the capacity baseline and cover more in every setting, so the gain does not come from wider ranges alone.
 
-\TODO{P1}{Future work.}
+The 80\% level does not hold everywhere.
+Coverage from a single host split can fall well away from the average, from 72\% to 93\% across the two backtests.
+Cheap listings are covered only 63--72\% of the time, and mid-priced listings 92--94\%.
+A separate correction per district or per predicted-price group did not fix this.
+The cheap group is defined by the observed price, which is unknown at prediction time, so a correction based on the predicted price cannot target it directly.
+In practice, a host can read our ranges as right about 80\% of the time overall, but should trust them less for the cheapest homes.
+
+\paragraph{Future work.}
+The most direct next step is a quantile model that places its ranges better for cheap listings, since correcting each group separately did not help them.
+With more snapshots, seasonal features could be added, and the correction could be updated over time with methods built for distribution shift~\cite{gibbs2021adaptive,barber2023conformal}.
+Finally, our labels are quoted prices. Data on completed bookings would show whether the same ranges describe what guests actually pay.
