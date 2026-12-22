@@ -1,7 +1,13 @@
 % Owner: P1
 % About: one short paragraph (counts toward the 8-page limit)
-% Ideas: problem, approach, evaluation, main finding. Write this last.
+% Numbers: reports/figures/EVAL_02_model_comparison.md; price bands: EVAL_coverage_ci_by_subgroup.csv
 
 \begin{abstract}
-\TODO{P1}{Abstract.}
+A host who sets a nightly price needs to know which prices are normal for a comparable home, and a single predicted price does not say how far off it may be.
+We predict an 80\% range for the quoted weekday price of Airbnb entire homes in three districts of Taipei, and we ask whether a range fitted on one quarter still holds in the next.
+We compare a guest-capacity baseline, LightGBM quantile regression, and conformalized quantile regression (CQR), which corrects the quantile model on hosts it has not seen.
+We evaluate them on two chronological backtests and one host-held-out pilot, each averaged over 20 random host splits.
+The uncalibrated quantile model covers only 54--62\% of quoted prices.
+CQR covers 80.4\% from March to June, 85.5\% from June to September, and 79.5\% in the pilot, with a better interval score than both baselines in every setting.
+The average hides an uneven picture: cheap listings are covered only 63--72\% of the time and mid-priced ones 92--94\%, and calibrating separately by district or by predicted price does not close this gap.
 \end{abstract}

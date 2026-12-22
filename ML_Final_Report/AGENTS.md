@@ -113,6 +113,7 @@ The `\section{Method}` and `\section{Experiments}` lines sit in `main.tex`, beca
 **References**
 - Put them in your own `refs.bib`.
 - Keys like `romano2019conformalized` (first author, year, first title word) help, because two people citing the same paper then get the same key. Duplicate keys stop BibTeX.
+- Already in `main.bib`, so cite them without adding them again: `romano2019conformalized` (CQR), `ke2017lightgbm`, `koenker1978regression`, `vovk2005algorithmic`, `vovk2013conditional` (Mondrian), `lei2018distribution` (split conformal), `gneiting2007strictly` (interval score).
 - P1 merges everything at the end.
 - Please cite only papers you have actually checked.
 
