@@ -1,0 +1,70 @@
+% CVPR 2027 Paper Template; see https://github.com/cvpr-org/author-kit
+% Group report: built on the official kit (author-kit-CVPR2027-v1-latex.zip) without changing
+% its layout. Lines marked [report] are changes; the rest is the kit's main.tex, with the kit's
+% example title, authors and sections replaced.
+% [report] Length limit: 5-8 pages INCLUDING figures, tables and references.
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+% [report] ANONYMOUS AUTHOR LINE: the [review] line below must stay uncommented, and the other
+% two commented. It prints "Anonymous CVPR submission" instead of the authors. Check page 1
+% of the PDF before every submission.
+% \usepackage{cvpr}              % To produce the CAMERA-READY version
+\usepackage[review]{cvpr}      % To produce the REVIEW version
+% \usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+
+% Import additional packages in the preamble file, before hyperref
+\input{preamble}
+
+% It is strongly recommended to use hyperref, especially for the review version.
+% hyperref with option pagebackref eases the reviewers' job.
+% Please disable hyperref *only* if you encounter grave issues,
+% e.g. with the file validation for the camera-ready version.
+%
+% If you comment hyperref and then uncomment it, you should delete *.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you should be clear).
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\confName{CVPR}
+\def\confYear{2027}
+
+% [report] Figure folders of the four members; use distinct file names across members.
+\graphicspath{{P1_Writing_Integration/figures/}{P2_Data_Problem/figures/}{P3_Methods_Code/figures/}{P4_Experiments/figures/}}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+% [report] Provisional title, to be agreed by the group.
+\title{Calibrated Price Ranges for Taipei Airbnb Listings}
+
+%%%%%%%%% AUTHORS - PLEASE UPDATE
+% [report] Not printed in [review] mode. Never put real names here: the report is anonymous.
+\author{Anonymous Author(s)}
+
+\begin{document}
+\maketitle
+% [report] Fixed top-level structure (see AGENTS.md). Subsections are set by each section's owner.
+\input{P1_Writing_Integration/0_abstract}
+\input{P1_Writing_Integration/1_introduction}
+\input{P1_Writing_Integration/2_related_work}
+\section{Method}
+\label{sec:method}
+\input{P2_Data_Problem/3a_problem_and_data}   % P2
+\input{P3_Methods_Code/3b_method}             % P3
+\section{Experiments}
+\label{sec:experiments}
+\input{P3_Methods_Code/4a_experimental_setup} % P3: protocol, baselines, metrics
+\input{P4_Experiments/4b_experiments}         % P4
+\input{P2_Data_Problem/5_limitations}
+\input{P1_Writing_Integration/6_conclusion}
+\input{P2_Data_Problem/7_data_availability}
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main,P1_Writing_Integration/refs,P2_Data_Problem/refs,P3_Methods_Code/refs,P4_Experiments/refs}
+}
+
+% WARNING: do not forget to delete the supplementary pages from your submission
+% \input{sec/X_suppl}
+
+\end{document}
