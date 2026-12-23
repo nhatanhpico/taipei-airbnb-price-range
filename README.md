@@ -46,7 +46,7 @@ All numbers, with interval widths and scores: [final results](reports/final_resu
 ## Reproduce the results
 
 You need [uv](https://docs.astral.sh/uv/), which installs Python 3.12 and the pinned packages. The data is
-already in the repository. The three model runs take about 15 seconds each, and the final step about a minute.
+already in the repository. On a recent Mac laptop, all the steps together take about a minute.
 
 ```bash
 git clone https://github.com/nhatanhpico/taipei-airbnb-price-range.git
