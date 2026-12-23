@@ -1,13 +1,29 @@
 % Owner: P2
 % About: 0.4 page
+% Numbers: final_results.md (price bands, returning listings), three_snapshot_quality.csv
 % Pantheon360 has no Limitations section; we keep a short one because the course outline asks for it.
-% Ideas: quotes are not transactions; three districts, one city, one year, small n;
-%          returning hosts and listings in the backtests; no hyperparameter tuning;
-%          hard-coded 2026 holiday calendar; March and June checksums generated locally.
-%          (Heads-up: results are averaged over 20 host splits, not a single seed.)
-% Layout inside the section: your choice.
 
 \section{Limitations}
 \label{sec:limitations}
 
-\TODO{P2}{Write section.}
+\paragraph{Quotes, not transactions.}
+The most important limitation is that the predicted prices are asking prices, not what guests actually paid.
+This has to be taken into account when interpreting the ranges.
+
+\paragraph{Narrow scope and small samples.}
+Our data covers three quarterly snapshots, weekday stays, three districts in central Taipei and entire homes only.
+We chose this scope on purpose, so as not to mix different dates, districts and types of accommodation, but it leaves too few listings for confident estimates in some groups: Zhongzheng has only 11--14 calibration listings in the backtests.
+
+\paragraph{No hyperparameter tuning.}
+Every model uses one fixed configuration (\cref{sec:exp-setup}).
+Our goal was coverage, and the coverage guarantee of conformal calibration holds for any base model under exchangeability, so tuning would mainly give narrower ranges.
+This is a possible improvement.
+
+\paragraph{Hard-coded calendar and local checksums.}
+The holidays come from a hard-coded 2026 calendar, so the pipeline does not carry over to other years without editing it.
+The SHA-256 checksums were generated locally rather than provided with the dataset, so they only prove that the files did not change after download.
+
+\paragraph{Coverage gaps.}
+Cheap listings are under-covered (63--72\%), so 80\% is an average, not a guarantee within each price band.
+Listings of new hosts are under-covered as well: 76.5\% in Mar$\to$Jun, against 85.0\% for listings already in the training snapshot.
+This is likely caused by the data changing between quarters.
