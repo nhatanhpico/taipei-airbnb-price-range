@@ -2,6 +2,9 @@
 
 數字來源是 `reports/metrics/*_summary.csv` 和 seed 42 的 `price_intervals.py` Output（Dec 4，PR #6 版本），Dec 7 Results Freeze 之後如果有重跑，所有數字要再對一次。英文是放進報告的版本，中文只是讓我確認意思。
 
+> **Dec 8 update / 更新：** This draft is merged into [`final_report.md`](../final_report.md) §5 (Experimental setup) and §8 (Limitations). After the Dec 7 freeze, all numbers below were rechecked against `reports/metrics/` and are unchanged. Since then, pytest has grown to 53 checks (4 for the bootstrap CIs) and the clean rerun also passes on macOS; see [`validation_log.md`](../validation/validation_log.md) §6.
+> 本草稿已併入 `final_report.md` 第 5、8 節。Dec 7 之後重新核對，下面所有數字都沒有變動；pytest 現在是 53 個（新增 4 個 Bootstrap CI 測試），macOS 重跑也一致。
+
 ---
 
 ## 3. Experimental Setup

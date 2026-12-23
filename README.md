@@ -16,41 +16,32 @@ The syllabus lists the final project (20% of the grade) for **Dec 15 and Dec 22*
 
 ---
 
-## Where we stand (2026-12-08)
+## Results in one paragraph
 
-**Final results:** [`reports/final_results.md`](reports/final_results.md) has the main findings, the model
-comparison table, coverage by price band and district with 95% confidence intervals, and a feature-importance
-check. Its figures and tables are in `reports/figures/EVAL_*`.
+**Read first: the [final report](reports/final_report.md)**, with the [results summary](reports/final_results.md)
+alongside. Across two chronological backtests and a September pilot, each with 20 host splits, uncalibrated
+LightGBM quantiles cover only 54–62% of test prices. The capacity baseline covers 69–76%. CQR reaches the 80%
+target on average: **80.4%** (95% CI 75.6–84.7%) for Mar → Jun, **85.5%** (82.2–88.7%) for Jun → Sep and
+**79.5%** (74.7–83.5%) for the pilot, with ranges 2,550–2,950 TWD wide. The target is not guaranteed: one split
+can land up to 13 points away in a backtest. Cheap listings are under-covered in every setting (63–72%). The
+Mondrian CQR extension did not fix this. Size and layout are the most important features.
 
-**Member 1 data handoff:** [source and quality notes](docs/dataset-sharing.md),
-[report-ready Data section](reports/data_section.md),
-`data/processed/eligible_2026-{03-31,06-30,09-28}.parquet`, and
-`reports/three_snapshot_{filter_counts,quality,overlap}.csv`. The six older EDA
-figures (and `reports/EDA_Group13_Reviewed_Report.md`) describe the former cleaning scope. Notebooks 02 and 03
-now read notebook 01's selected-scope output, so rerunning 03 redraws them on the selected scope; the selected-scope figure is
-`reports/figures/selected_scope_price_and_district.png`.
+## Status (2026-12-08): analysis complete
 
-From the repository root (macOS, Linux, PowerShell or Git Bash):
+| | Deliverable | Where |
+|---|---|---|
+| ✅ | Three Inside Airbnb snapshots (Mar, Jun, Sep 2026) with checksums, and one shared scope rule | `data/raw/`, `src/research_scope.py`, [dataset notes](docs/dataset-sharing.md), [Data section](reports/data_section.md) |
+| ✅ | Eligible cohorts: 742 March, 1,033 June and 1,306 September listings | `data/processed/eligible_*.parquet`, `reports/three_snapshot_*.csv` |
+| ✅ | EDA on the approved scope, regenerated Dec 8 | [EDA report](reports/EDA_Group13_Reviewed_Report.md), `reports/figures/EDA_*` |
+| ✅ | B0, B1, CQR and the Mondrian extension: both backtests and the pilot, 20 seeds each | `src/price_intervals.py`, `reports/metrics/` |
+| ✅ | Independent validation: recomputed metrics, 53 tests, clean reruns on Linux, Windows and macOS | `src/validate_predictions.py`, `tests/`, [validation log](reports/validation/validation_log.md) |
+| ✅ | Model comparison, coverage CIs by price band and district, feature importance | `src/final_results.py`, `reports/figures/EVAL_*`, [final results](reports/final_results.md) |
+| ✅ | Written report | [`reports/final_report.md`](reports/final_report.md) |
+| 🟡 | Slide deck and rehearsal (Dec 14) | Figures ready in `reports/figures/`; see the [plan](docs/project-plan.md) |
 
-```bash
-uv run python src/preprocess_snapshots.py
-uv run python src/plot_selected_eda.py
-```
-
-Both commands use the locked environment and only rebuild data/EDA artifacts;
-they do not train or evaluate a model. See the Data section for the remaining
-temporal leakage checks.
-
-| | Status |
-|---|---|
-| ✅ | **Sep 2026 snapshot** is downloaded, checked against the recorded SHA-256 manifest, and filed in `data/raw/2026-09-28/`. Selected scope filtering now uses `src/research_scope.py`; the earlier interim cleaned file and six EDA figures describe the former scope. |
-| ✅ | **Split check, baselines and shared evaluation** in `notebooks/02_split_baseline_MJ.ipynb`. The host-grouped split (seed 42) is made in the cleaning notebook, and 02 checks that no host is on both sides. Score models with `src/evaluation.py`: `evaluate()` for a price (RMSE, MAE and R² on log price, plus MAE in TWD), `evaluate_interval()` and `interval_by_group()` for a range (coverage and width, overall and by district or price level). On the Sep development split (selected scope, the pilot's 340 seed-42 test listings), the median baseline has MAE 1,330 TWD and R² ≈ 0; one P10 to P90 range for every listing covers 79.7% and is 4,305 TWD wide. The former Sun–Thu scope gave 1,087 TWD, 84.5% and 4,460 TWD. |
-| ✅ | Repo layout, [data dictionary](data/data_dictionary.csv), downloader script and a locked `uv` environment exist. The GitHub repo is **private** (`nhatanhpico/taipei-airbnb-price-range`), because `docs/` holds the proposal PDF with student IDs. The owner adds teammates under *Settings → Collaborators*. |
-| ✅ | **September pilot completed.** On 340 listings from 64 held-out hosts (seed 42), CQR with reviews covered 280 quotes (82.4%). [Pilot metrics](reports/sep-pilot-metrics.csv) include the district and price-band breakdowns. |
-| ✅ | **March, June and September detailed listings are local and checksum recorded.** Selected-scope eligible pre-split cohorts and counts are in `data/processed/` and `reports/three_snapshot_*.csv`. |
-| ✅ | **Both chronological backtests and a 20-seed pilot are done** (`src/price_intervals.py --seeds 20`). Averaged over 20 fit/calibration host splits, CQR with reviews covers 80.4% (Mar → Jun), 85.5% (Jun → Sep) and 79.5% (Sep pilot). Coverage is reported by district, observed-price band and whether a test listing or its host was already in the training snapshot. The Mondrian CQR extension did not meet its pre-set success criterion. Results are in [`reports/metrics/`](reports/metrics/) and [§5](#backtest-results-20-seeds). |
-| ✅ | **Final evaluation done** (`src/final_results.py`). CQR with reviews meets the 80% target on average: 80.4% (95% CI 75.6–84.7%) for Mar → Jun, 85.5% (82.2–88.7%, conservative) for Jun → Sep and 79.5% (74.7–83.5%) for the pilot. Cheap listings stay under-covered (63–72%) in every setting. Size and layout features dominate the permutation importance. See [final results](reports/final_results.md). |
-| ✅ | **Approved scope:** all occupied nights Monday–Friday, excluding official DGPA holidays and including ordinary holiday eves. `src/research_scope.py` is shared by notebook 01 and the pilot script. The former Sun–Thu plus holiday-eve rule produced 1,370 September rows before trimming; the selected rule produces 1,306. The original calculation behind the proposal's “1,370 test” figure is partially verified and is not a research blocker; see the Data section. |
+**Approved scope:** all occupied nights are Monday–Friday, with official DGPA holidays excluded and ordinary
+holiday eves kept. The proposal's 1,370 September figure came from an earlier Sunday–Thursday rule, and the
+approved rule gives 1,306. See the [Data section](reports/data_section.md) for the full history.
 
 ---
 
@@ -60,7 +51,7 @@ temporal leakage checks.
 |---|---|
 | **Scope** | Entire homes (`room_type == "Entire home/apt"`) in Wanhua 萬華區, Zhongzheng 中正區, Datong 大同區. Quoted for 1 to 3 weekday nights, check-in within 30 days of the scrape, holidays excluded. |
 | **Label** | Weekday nightly price in TWD, modelled as log price. Output is an interval `[low, high]`, a predicted 80% range. |
-| **Backtests** | Two time-based splits: **Mar → Jun** and **Jun → Sep**. The proposal lists 1,143 training and 1,370 test listings for the second split. |
+| **Backtests** | Two time-based splits: **Mar → Jun** (742 → 1,033 listings) and **Jun → Sep** (1,033 → 1,306), plus a September host-held-out pilot. The proposal's 1,143 / 1,370 counts came from an earlier scope rule. |
 | **Baseline B0** | 10th to 90th percentile of training prices among listings with the same guest capacity (`accommodates`). Mirrors how a host checks similar-sized units. |
 | **Baseline B1** | LightGBM quantile regression, one model for the lower bound and one for the upper bound. |
 | **Main model** | B1 calibrated with CQR, using a calibration set held out **by host**. |
@@ -68,7 +59,7 @@ temporal leakage checks.
 
 ## 2. Quick start
 
-The environment is managed with [uv](https://docs.astral.sh/uv/). `pyproject.toml` lists the packages and `uv.lock` pins the exact versions, including Python 3.12, pandas, PyArrow, scikit-learn, NumPy, Matplotlib, and LightGBM. The Member 1 PowerShell and Git Bash commands above were verified on Windows.
+The environment is managed with [uv](https://docs.astral.sh/uv/). `pyproject.toml` lists the packages and `uv.lock` pins the exact versions, including Python 3.12, pandas, PyArrow, scikit-learn, NumPy, Matplotlib, and LightGBM. Every command below has been run on macOS, Linux and Windows 11.
 The downloader and data dictionary scripts also run with the Python standard library. The model uses the locked environment.
 
 ```bash
@@ -145,6 +136,8 @@ final_project/
 ├── .python-version                   ← 3.12
 ├── .gitignore
 ├── docs/
+│   ├── project-plan.md               ← work plan, milestones and status
+│   ├── dataset-sharing.md            ← snapshot sources, checksums and scope notes
 │   ├── proposal_revision.md          ← revised scope (source of truth)
 │   └── Group13_Project_Proposal.pdf  ← original proposal (outdated)
 ├── data/
@@ -156,7 +149,7 @@ final_project/
 │   │       └── SHA256SUMS            ← recorded source checksums
 │   ├── interim/                      ← cleaned or filtered tables (not in git)
 │   └── processed/                    ← eligible pre-split cohorts tracked; predictions ignored
-├── notebooks/                        ← 01 cleaning, 02 split and baselines, 03 EDA, 04 coverage bands (see §6)
+├── notebooks/                        ← 01 cleaning, 02 split and baselines, 03 EDA, 04 coverage bands (run in order)
 ├── src/
 │   ├── download_data.py              ← fetch a snapshot from Inside Airbnb
 │   ├── research_scope.py             ← shared scope filters (weekday, holiday, 30-day rules)
@@ -171,7 +164,9 @@ final_project/
 ├── models/                           ← saved models (not in git)
 ├── slides/                           ← slide exports
 └── reports/
+    ├── final_report.md               ← the written project report (start here)
     ├── final_results.md              ← main findings, comparison table and figures (Member 4)
+    ├── EDA_Group13_Reviewed_Report.md ← EDA write-up; EDA_results_*.md and eda_district_summary.csv are generated by notebook 03
     ├── data_section.md               ← report-ready Data section (Member 1)
     ├── drafts/                       ← setup and limitations draft (Member 3)
     ├── validation/                   ← recomputation checks and validation log (Member 3)
@@ -179,7 +174,7 @@ final_project/
     └── figures/                      ← EDA_* and EVAL_* figures and tables for the report and slides
 ```
 
-The March and June detailed listings and September's seven source files are included in this branch, with exact-file ignore exceptions. Other raw and generated files remain ignored. See [dataset documentation](docs/dataset-sharing.md) for the limits of historical download provenance.
+The March and June detailed listings and September's seven source files are in the repository, through exact-file exceptions in `.gitignore`. Other raw and generated files remain ignored. See [dataset documentation](docs/dataset-sharing.md) for the limits of historical download provenance.
 
 ---
 
@@ -207,7 +202,7 @@ night. The calendar file has no prices, so there is no price for any other date.
 - **Label = `price_quote_price_per_night`** (TWD). 96.7% of in-scope listings have one. The rest have no label and are dropped.
 - **Do not skip the 1 to 3 night filter.** 927 listings (all room types) carry a 30-night quote, and 920 of those are monthly-priced (discounted). None of the 1 to 3 night quotes is monthly-priced, so the filter removes exactly that problem.
 - **`price` is the label in disguise.** It is the same number as `price_quote_price_per_night`, formatted as text (`$1,181.69`), in every row where both exist.
-- **Prices are heavily skewed.** For the candidate scope below (n = 1,438): median 2,527 TWD, mean 3,344, 90th percentile 5,899, 99th percentile 13,579, **maximum 109,053**. Hence log price and trimming.
+- **Prices are heavily skewed.** For the 1,306 eligible September listings (§4.3): median 2,568 TWD, mean 3,403, 90th percentile 5,797, 99th percentile 13,599, **maximum 109,053**. Hence log price and fit-only trimming.
 
 ### 4.3 Scope funnel on the Sep 2026 snapshot
 
@@ -225,7 +220,7 @@ night. The calendar file has no prices, so there is no price for any other date.
 
 The pilot allows check-in 0–30 days after each listing's scrape, inclusive. Checkout is excluded
 from the occupied nights, so a Friday-to-Saturday one-night stay qualifies on an ordinary Friday.
-The proposal gives 1,370 September listings. The original filter that produced that count is unverified.
+The proposal gives 1,370 September listings. The team's earlier Sunday–Thursday rule reproduces 1,370 rows, but the exact calculation behind the proposal is only partially verified; see the [Data section](reports/data_section.md).
 
 ### 4.4 Data dictionary (short version)
 
@@ -258,14 +253,14 @@ columns above are unusable for the Sep test set even if Mar and Jun happen to fi
 - **Many listings per host:** the 2,260 in-scope listings belong to only **528 hosts** (about 4.3 each). A random split would put a host's near-identical listings on both sides, so always split by `host_id`.
 - **No reviews:** 9.6% of in-scope listings have no review fields (they are filled for 90.4%). Add a missing indicator, and treat these as the cold-start group.
 - **Host tenure:** `host_since` is empty, so build tenure from `hosts_time_as_host_years * 12 + hosts_time_as_host_months`.
-- **Carried-over records:** 630 listings are tagged `source = "previous scrape"`. I have not checked how they differ.
+- **Carried-over records:** 630 listings are tagged `source = "previous scrape"`. They pass the same scope filters and are treated like any other listing.
 - **Chinese text:** district names are in Chinese (萬華區 Wanhua, 中正區 Zhongzheng, 大同區 Datong). Keep files in UTF-8.
 
 ---
 
-## 5. Modeling plan
+## 5. Method and results
 
-All of this comes from the revised proposal. Items marked *(proposed)* are my reading and are open for the team to change.
+This follows the revised proposal. The written version, with references, is in §4 of the [final report](reports/final_report.md).
 
 **Preprocessing, in this order**
 
@@ -360,7 +355,7 @@ they show about the 80% target.
 imputation values and category encodings are all fitted on the **training snapshot only**, then applied unchanged
 to the test snapshot.
 
-## 6. Working rules *(proposed, edit freely)*
+## 6. Working rules
 
 1. `data/raw/` is read-only. Write everything you derive to `data/interim/` or `data/processed/`.
 2. Never use a `leak` or `label` column as a feature. If you add a feature, check it is not computed from price.
@@ -368,7 +363,7 @@ to the test snapshot.
 4. No decisions on the test snapshot: choose models, features and hyperparameters on training and calibration data only.
 5. Number notebooks and put the author's initials in the name, e.g. `01_eda_AB.ipynb`. Clear outputs before committing, to keep diffs small.
 6. Fix random seeds (e.g. 42) so results can be reproduced.
-7. If you use an AI tool, record it. HW3's `contributions.md` shows the format the course used.
+7. Record any AI-tool use. The record is in the *Contributions and use of AI tools* section of the [final report](reports/final_report.md).
 
 ## 7. Colab
 
@@ -382,18 +377,11 @@ token = userdata.get("GH_TOKEN")
 !git clone https://{token}@github.com/nhatanhpico/taipei-airbnb-price-range.git
 %cd taipei-airbnb-price-range
 !pip install -q lightgbm pyarrow
-!python src/download_data.py 2026-09-28   # Sep snapshot, straight from Inside Airbnb
+!python src/price_intervals.py --train 2026-06-30 --test 2026-09-28 --seeds 20   # data is in the repo
 ```
 
-If your team has the March and June archives on Drive, copy each detailed listings file into its dated folder:
-
-```python
-from google.colab import drive
-drive.mount("/content/drive")
-SNAP = "2026-06-DD"    # the real snapshot date
-!mkdir -p data/raw/{SNAP}
-!cp "/content/drive/MyDrive/<SHARED FOLDER>/{SNAP}/"* data/raw/{SNAP}/
-```
+All three snapshots' listings files are in the repository, so the clone is enough and nothing needs to be
+downloaded or copied from Drive.
 
 ## 8. Data source and license
 
