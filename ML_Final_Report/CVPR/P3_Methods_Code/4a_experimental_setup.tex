@@ -1,23 +1,25 @@
 % Owner: P3
 % Opening of the Experiments section. main.tex prints the \section line; P4's file follows.
-% Budget: 0.5 page, including the protocol table.
-% Reference layout: Pantheon360 (CVPR 2026) starts each experiment with an
-%   "Evaluation and Baselines." paragraph. Our settings share one protocol, so it is
-%   stated once here, before P4's subsections.
-% Content: the three evaluation settings and their split sizes; baselines; coverage,
-%          width, interval score and the bootstrap CI; hyperparameters.
-% Labels: sec:exp-setup
-% Suggested labels: tab:protocol, eq:interval-score
+% About: 0.5 page. Run-in bold headings with prose, as in Pantheon360 (CVPR 2026); no bullet lists.
+% Labels others may cite: sec:exp-setup, eq:interval-score.
+% Method names (macros in preamble.tex): \ours, \capr, \qrl, \ours-District, \ours-Price, \ours{} w/o reviews.
 
 \label{sec:exp-setup}
-\paragraph{Evaluation protocol.}
-\TODO{P3}{Two chronological backtests and the Sep pilot, with the protocol table.}
+\ours is designed for a host who prices a listing for the coming quarter from data that is already available. The experiments therefore test whether its ranges keep their coverage on later quarters and on hosts it has never seen.
 
-\paragraph{Baselines.}
-\TODO{P3}{B0 and B1.}
+\paragraph{Evaluation settings.}
+We evaluate \ours in three settings. Each setting is repeated over 20 random host splits that divide the training hosts 80/20 into fitting and calibration sets. The \textit{Mar$\to$Jun} backtest trains and calibrates on 742 March listings and tests on all 1,033 June listings. The \textit{Jun$\to$Sep} backtest trains and calibrates on 1,033 June listings and tests on all 1,306 September listings. The \textit{Sep pilot} holds out 20\% of the September hosts (about 261 test listings per split). It removes temporal change and focuses on new hosts. Both backtests include returning hosts and listings, which we report separately.
+
+\paragraph{Baselines and variants.}
+We compare \ours with two baselines and three variants. The baselines are (i)~\capr and (ii)~\qrl. \capr mimics how a host prices by comparison and takes the 10th to 90th price percentiles of the listings with the same guest capacity in the trimmed fitting set. A listing whose capacity is absent from the trimmed fitting set uses the whole trimmed fitting set. \qrl is the uncalibrated model of \cref{sec:method-quantile} and shares the predictions of \ours, so the comparison isolates the effect of calibration. The variants are (iii)~\ours-District and (iv)~\ours-Price, which calibrate by group (\cref{sec:method-group}), and (v)~\ours w/o reviews, which drops the review group.
 
 \paragraph{Metrics.}
-\TODO{P3}{Coverage, width, interval score, bootstrap CI.}
+We report three metrics. \textit{Coverage} is the share of actual prices inside the range, with a target of 80\%. We also report it per district and per price band, with three bands cut at the first and third quartiles of the trimmed fitting set. \textit{Mean width} is the average range width $(U-L)$ in TWD. The \textit{interval score}~\cite{gneiting2007strictly} combines width and misses, and a lower score is better:
+\begin{equation}
+  \mathrm{IS} = \underbrace{(U-L)}_{\text{width}} + \underbrace{\tfrac{2}{\alpha}\bigl[(L-p)_{+} + (p-U)_{+}\bigr]}_{\text{penalty for a missed price}},
+  \label{eq:interval-score}
+\end{equation}
+where $p$ is the actual price. At $\alpha=0.2$, each TWD by which a price falls outside the range costs 10 TWD. Each metric is averaged over test listings and then over the 20 host splits. Coverage intervals are 95\% percentile intervals from 2,000 bootstrap resamples of the 20 host splits and the test hosts.
 
-\paragraph{Implementation details.}
-\TODO{P3}{Hyperparameters.}
+\paragraph{Shared configuration.}
+Every LightGBM model in our experiments uses the same fixed configuration: the quantile objective with 100 trees, at most 15 leaves and a learning rate of 0.1. Trimming removes 0.5\% of the fitting set at each tail. The amenity indicators cover the 60 most frequent amenities. Mondrian groups with fewer than 30 calibration listings use the overall correction. The submitted code reproduces every number from the Inside Airbnb data.

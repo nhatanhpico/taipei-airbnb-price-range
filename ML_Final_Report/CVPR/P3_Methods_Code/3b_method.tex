@@ -1,25 +1,89 @@
 % Owner: P3
-% Second part of the Method section, after P2's subsections.
-% Budget: 1.2 pages, including the pipeline figure.
-% Reference layout: Pantheon360 (CVPR 2026), Sec. 3.
-% Content: overview, pipeline figure, preprocessing and feature groups;
-%          quantile models;
-%          CQR with equations; group-conditional (Mondrian) calibration.
-% Labels: sec:method-features, sec:method-quantile, sec:method-conformal, sec:method-group.
-% Planned: fig:pipeline, tab:features, eq:score, eq:quantile, eq:interval
+% Second part of the Method section, after P2's subsections. The opening "We introduce" paragraph
+% is in 3_0_method_intro.tex.
+% About: 1.2 pages together with 3_0_method_intro.tex, the feature table and the pipeline figure.
+% Labels others may cite: sec:method-features, sec:method-quantile, sec:method-conformal,
+%   sec:method-group, tab:features, eq:pinball, eq:score, eq:quantile, eq:interval, eq:guarantee.
 
-\subsection{Preprocessing and Feature Representation}
+\subsection{Data Splitting and Features}
 \label{sec:method-features}
-\TODO{P3}{Overview, pipeline figure, preprocessing and feature groups.}
+
+\paragraph{Calibration on held-out hosts.}
+\ours splits the training data by host into a fitting set and a calibration set with disjoint hosts, so the calibration hosts stay unseen by the model (\cref{fig:pipeline}, step~1). A random split by listing would place near-identical listings of one host on both sides, so the calibration errors would be too small and the ranges too narrow. All preprocessing steps and the quantile models learn from the fitting set only.
+
+\paragraph{Log price and fit-only trimming.}
+Prices are strongly right-skewed, so the model predicts the log price $y=\log p$, which also lets the calibration adjust ranges by a ratio. \ours trims the extreme price tails of the fitting set, so that the model fits typical prices rather than a few extreme quotes. In contrast, the calibration and test sets keep every listing, so calibration and evaluation cover the full price range.
+
+\paragraph{Features without leakage.}
+Each listing is described by 86 features in six groups (\cref{tab:features}). They come from a fixed list of columns that excludes every price, revenue and identifier column. Amenities become binary indicators of the most frequent amenities in the fitting set. A missing bedroom count is set to zero, which treats the listing as a studio. Newly listed homes have no reviews, so we also build a 73-feature variant without the review group.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrl@{}}
+    \toprule
+    \textbf{Group} & \textbf{\#} & \textbf{Features} \\
+    \midrule
+    Size and layout & 5 & Capacity, bedrooms, beds, baths, shared bath \\
+    Location & 3 & Latitude, longitude, district \\
+    Property type & 1 & Airbnb property category \\
+    Host & 4 & Superhost, tenure, listing counts$^{a}$ \\
+    Amenities & 60 & Most frequent in the fitting set \\
+    Reviews & 13 & Counts$^{b}$, rate$^{c}$, scores$^{d}$, recency$^{e}$, flag$^{f}$ \\
+    \midrule
+    Total & 86 & 73 without the review group \\
+    \bottomrule
+  \end{tabular*}
+  \caption{\textbf{Feature groups.} Every feature describes the listing, its host or its reviews. $^{a}$From the host profile and the Taipei snapshot. $^{b}$Review counts over all time and the last 12 months and 30 days. $^{c}$Reviews per month. $^{d}$Overall rating and six sub-scores. $^{e}$Days since the last review. $^{f}$Missing-score indicator.}
+  \label{tab:features}
+\end{table}
 
 \subsection{Conditional Quantile Estimation}
 \label{sec:method-quantile}
-\TODO{P3}{Lower and upper quantile models.}
+
+\paragraph{The base model: LightGBM quantile regression.}
+For a central 80\% range, \ours estimates the 10th and 90th conditional percentiles of the log price. The estimate at quantile level $\tau$ minimizes the pinball loss~\cite{koenker1978regression}:
+\begin{equation}
+  \rho_\tau(y, q) = \underbrace{\tau\,(y-q)_{+}}_{\text{under-prediction}} + \underbrace{(1-\tau)\,(q-y)_{+}}_{\text{over-prediction}},
+  \label{eq:pinball}
+\end{equation}
+where $q$ is the prediction and $(z)_{+}=\max(z,0)$. The unequal weights make the expected loss smallest at the $\tau$-quantile. \ours fits one LightGBM model~\cite{ke2017lightgbm} for $\tau=\alpha/2$ and one for $\tau=1-\alpha/2$, which give the bounds $\hat{q}_{\mathrm{lo}}(x)$ and $\hat{q}_{\mathrm{hi}}(x)$ (\cref{fig:pipeline}, step~2). Boosted trees capture interactions among capacity, bathrooms and location. They also accept categorical and missing inputs directly. \ours swaps the two predictions of a listing whenever the lower one exceeds the upper one. We call these uncalibrated ranges \qrl.
 
 \subsection{Conformal Calibration}
 \label{sec:method-conformal}
-\TODO{P3}{CQR with equations.}
+
+\paragraph{The conformity score.}
+\ours calibrates \qrl with conformalized quantile regression~\cite{romano2019conformalized}, an instance of split conformal prediction~\cite{vovk2005algorithmic}. For a calibration listing $i$ with features $x_i$ and log price $y_i$, the score is:
+\begin{equation}
+  s_i \;=\; \max\Bigl(\underbrace{\hat{q}_{\mathrm{lo}}(x_i) - y_i}_{\text{below the range}},\; \underbrace{y_i - \hat{q}_{\mathrm{hi}}(x_i)}_{\text{above the range}}\Bigr).
+  \label{eq:score}
+\end{equation}
+The score is the distance to the nearest bound when the log price falls outside the range, and zero or negative otherwise (\cref{fig:pipeline}, step~3).
+
+\paragraph{One correction for all listings.}
+With $n$ calibration listings, the correction is the $k$-th smallest score (\cref{fig:pipeline}, step~4):
+\begin{equation}
+  \hat{Q} \;=\; \underbrace{s_{(k)}}_{\makebox[0pt]{\scriptsize correction}}, \qquad k \;=\; \bigl\lceil (n+1)(1-\alpha) \bigr\rceil.
+  \label{eq:quantile}
+\end{equation}
+Here $\lceil\cdot\rceil$ rounds up. For $\alpha=0.2$, $\hat{Q}$ is the empirical 80\% quantile of the scores with a finite-sample correction. The calibrated range moves both bounds by $\hat{Q}$ (\cref{fig:pipeline}, step~5) and maps them back to TWD:
+\begin{equation}
+  [L(x),\, U(x)] \;=\; \bigl[\,\underbrace{e^{\hat{q}_{\mathrm{lo}}(x)-\hat{Q}}}_{\text{lower price}},\; \underbrace{e^{\hat{q}_{\mathrm{hi}}(x)+\hat{Q}}}_{\text{upper price}}\,\bigr].
+  \label{eq:interval}
+\end{equation}
+A shift on the log scale is a fixed ratio on the price scale, so expensive listings receive proportionally wider ranges.
+
+\paragraph{The guarantee and its premise.}
+A new listing $(x_{n+1}, p_{n+1})$ falls inside its calibrated range exactly when its score satisfies $s_{n+1}\le\hat{Q}$. If the calibration listings and the new listing are exchangeable, the rank of $s_{n+1}$ among the $n+1$ scores is uniform (barring ties), which gives:
+\begin{equation}
+  \Pr\bigl(\,\underbrace{L(x_{n+1})\le p_{n+1}\le U(x_{n+1})}_{\text{price inside the calibrated range}}\,\bigr) \;\ge\; 1-\alpha .
+  \label{eq:guarantee}
+\end{equation}
+The bound holds for any price distribution and any quantile model. Listings from a single host are dependent, so the exchangeable units in our data are hosts. \Cref{eq:guarantee} therefore becomes a target for the coverage of a random listing. \Cref{sec:experiments} measures this coverage on new hosts within one quarter and across quarters, which add temporal change and returning hosts.
 
 \subsection{Group-Conditional Calibration}
 \label{sec:method-group}
-\TODO{P3}{Mondrian CQR.}
+
+\paragraph{One correction per group.}
+\Cref{eq:guarantee} holds on average over all listings. \ours also offers Mondrian calibration~\cite{vovk2005algorithmic} to test whether calibration by group improves coverage within groups. Mondrian calibration applies \cref{eq:quantile} to each group separately and uses the group correction $\hat{Q}_g$ in \cref{eq:interval}. \ours-District groups listings by district, whereas \ours-Price groups them by quartile of the midpoint of the uncalibrated log range. \ours-Price uses this midpoint because only predicted prices are available at prediction time. Groups with too few calibration listings use the overall $\hat{Q}$.

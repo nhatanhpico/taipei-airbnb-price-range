@@ -42,13 +42,15 @@
 \author{Anonymous Author(s)}
 
 \begin{document}
-\maketitle
+% [report] Page-1 teaser (Figure 1, P3): the file sets \maketitle and the figure under the title.
+\input{P3_Methods_Code/0_teaser}
 % [report] Fixed top-level structure (see AGENTS.md). Subsections are set by each section's owner.
 \input{P1_Writing_Integration/0_abstract}
 \input{P1_Writing_Integration/1_introduction}
 \input{P1_Writing_Integration/2_related_work}
 \section{Method}
 \label{sec:method}
+\input{P3_Methods_Code/3_0_method_intro}      % P3: "We introduce ..." opening, before P2's subsections
 \input{P2_Data_Problem/3a_problem_and_data}   % P2
 \input{P3_Methods_Code/3b_method}             % P3
 \section{Experiments}

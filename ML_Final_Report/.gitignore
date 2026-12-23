@@ -8,3 +8,7 @@ build/
 *.fdb_latexmk
 *.synctex.gz
 *.brf
+
+# Personal working notes (may be in other languages); not shared
+CVPR/P*/notes/
+CVPR/P3_Methods_Code/P3_draft_zh_en.md
