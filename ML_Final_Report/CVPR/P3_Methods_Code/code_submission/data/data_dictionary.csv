@@ -1,0 +1,100 @@
+﻿file,column,type,role,pct_filled_all,pct_filled_scope,description
+listings.csv.gz,id,int,id,100.0,100.0,Listing ID (primary key). Joins calendar.listing_id and reviews listing_id.
+listings.csv.gz,listing_url,url,drop,100.0,100.0,Airbnb page URL.
+listings.csv.gz,scrape_id,int,drop,100.0,100.0,Scrape batch ID. Not informative.
+listings.csv.gz,last_scraped,date,scope_filter,100.0,100.0,Scrape date (2026-09-28 or 2026-09-29). Reference date for the 30-day check-in window.
+listings.csv.gz,source,str,drop,9.9,4.7,"""previous scrape"" when the record was carried over from an earlier scrape, else blank."
+listings.csv.gz,name,str,unused_text,100.0,100.0,Listing title (mixed Chinese and English).
+listings.csv.gz,description,str,unused_text,99.2,99.7,Listing description text.
+listings.csv.gz,neighborhood_overview,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,picture_url,url,unused_text,100.0,100.0,Cover photo URL (images are not in the revised plan).
+listings.csv.gz,host_id,int,group_key,100.0,100.0,Host ID. Use for host-held-out splits (many listings per host).
+listings.csv.gz,host_url,url,drop,100.0,100.0,Host page URL.
+listings.csv.gz,host_profile_id,int,drop,100.0,100.0,"Second host identifier (new in this schema). Maps 1:1 to host_id here (1,378 hosts), so redundant."
+listings.csv.gz,host_profile_url,url,drop,100.0,100.0,Host profile URL.
+listings.csv.gz,host_name,str,drop,100.0,100.0,Host first name. Do not use.
+listings.csv.gz,host_since,date,empty,0.0,0.0,Empty in this snapshot. Use hosts_time_as_host_* for tenure.
+listings.csv.gz,hosts_time_as_user_years,int,optional,100.0,100.0,Whole years since the host's Airbnb account was created.
+listings.csv.gz,hosts_time_as_user_months,int,optional,100.0,100.0,Extra months (0-11) on top of hosts_time_as_user_years.
+listings.csv.gz,hosts_time_as_host_years,int,feature,100.0,100.0,Whole years of hosting (tenure).
+listings.csv.gz,hosts_time_as_host_months,int,feature,100.0,100.0,Extra months (0-11). Tenure in months = 12 * years + months.
+listings.csv.gz,host_location,str,drop,66.1,64.5,Free-text host location.
+listings.csv.gz,host_about,str,unused_text,68.2,71.6,Host bio text.
+listings.csv.gz,host_response_time,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,host_response_rate,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,host_acceptance_rate,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,host_is_superhost,bool,feature,100.0,100.0,"""t""/""f"". Superhost flag."
+listings.csv.gz,host_thumbnail_url,url,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,host_picture_url,url,drop,100.0,100.0,Host photo URL.
+listings.csv.gz,host_neighbourhood,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,host_listings_count,int,feature,100.0,100.0,Number of listings the host has.
+listings.csv.gz,host_total_listings_count,int,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,host_verifications,str,optional,100.0,100.0,Host verification methods (list stored as text).
+listings.csv.gz,host_has_profile_pic,bool,optional,100.0,100.0,"""t""/""f""."
+listings.csv.gz,host_identity_verified,bool,optional,100.0,100.0,"""t""/""f""."
+listings.csv.gz,neighbourhood,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,neighbourhood_cleansed,str,scope_filter,100.0,100.0,"District name in Chinese. Keep 萬華區 (Wanhua), 中正區 (Zhongzheng), 大同區 (Datong). Also a categorical feature."
+listings.csv.gz,neighbourhood_group_cleansed,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,latitude,float,feature,100.0,100.0,Latitude (WGS84).
+listings.csv.gz,longitude,float,feature,100.0,100.0,Longitude (WGS84).
+listings.csv.gz,property_type,str,feature,100.0,100.0,"e.g. Entire rental unit, Entire condo, Entire home. Categorical."
+listings.csv.gz,room_type,str,scope_filter,100.0,100.0,"Keep only ""Entire home/apt""."
+listings.csv.gz,accommodates,int,feature,100.0,100.0,Guest capacity. Also the grouping key of baseline B0.
+listings.csv.gz,bathrooms,float,empty,0.0,0.0,Empty in this snapshot. Parse bathrooms_text instead.
+listings.csv.gz,bathrooms_text,str,feature,100.0,100.0,"e.g. ""1 bath"", ""1.5 shared baths"". Parse to a count plus a shared flag."
+listings.csv.gz,bedrooms,int,feature,99.9,99.8,Bedroom count. 0 = studio in this snapshot. Plan: blank -> studio (0).
+listings.csv.gz,beds,int,feature,98.9,99.2,Number of beds.
+listings.csv.gz,amenities,json,feature,100.0,100.0,JSON list of amenity names. Multi-hot encode the 60 most frequent (chosen on training data only).
+listings.csv.gz,price,str,leak,92.2,96.7,"Quoted nightly price as text, e.g. ""$1,181.69"". Equals price_quote_price_per_night wherever both exist."
+listings.csv.gz,price_quote_checkin_date,date,scope_filter,93.5,97.1,Check-in date of the one price quote stored per listing. Keep quotes within 30 days of last_scraped.
+listings.csv.gz,price_quote_checkout_date,date,scope_filter,93.5,97.1,Check-out date of the quote. Nights = checkout - checkin; keep 1-3.
+listings.csv.gz,price_quote_total_price,float,leak,92.2,96.7,Total price of the quote (TWD).
+listings.csv.gz,price_quote_price_per_night,float,label,92.2,96.7,LABEL source: quoted price per night in TWD. Model log(price).
+listings.csv.gz,price_quote_raw,json,leak,93.5,97.1,"Raw quote JSON, includes prices and fee line items."
+listings.csv.gz,minimum_nights,int,optional,100.0,100.0,Listing's minimum stay. 30 for monthly-only listings.
+listings.csv.gz,maximum_nights,int,drop,100.0,100.0,Listing's maximum stay.
+listings.csv.gz,minimum_minimum_nights,int,drop,100.0,100.0,Min-stay aggregate over the calendar. Redundant.
+listings.csv.gz,maximum_minimum_nights,int,drop,100.0,100.0,Min-stay aggregate over the calendar. Redundant.
+listings.csv.gz,minimum_maximum_nights,int,drop,100.0,100.0,Max-stay aggregate over the calendar. Redundant.
+listings.csv.gz,maximum_maximum_nights,int,drop,100.0,100.0,Max-stay aggregate over the calendar. Redundant.
+listings.csv.gz,minimum_nights_avg_ntm,float,drop,100.0,100.0,Average min stay over the next 12 months. Redundant.
+listings.csv.gz,maximum_nights_avg_ntm,float,drop,100.0,100.0,Average max stay over the next 12 months. Redundant.
+listings.csv.gz,calendar_updated,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,has_availability,bool,optional,99.7,100.0,"""t""/""f"". Any open dates in the calendar."
+listings.csv.gz,availability_30,int,optional,100.0,100.0,Open days in the next 30 days. Blocked days mix bookings and host blocking.
+listings.csv.gz,availability_60,int,optional,100.0,100.0,Open days in the next 60 days.
+listings.csv.gz,availability_90,int,optional,100.0,100.0,Open days in the next 90 days.
+listings.csv.gz,availability_365,int,optional,100.0,100.0,Open days in the next 365 days.
+listings.csv.gz,calendar_last_scraped,date,drop,100.0,100.0,Calendar scrape date. Same as last_scraped.
+listings.csv.gz,number_of_reviews,int,feature,100.0,100.0,Total reviews.
+listings.csv.gz,number_of_reviews_ltm,int,feature,100.0,100.0,Reviews in the last 12 months.
+listings.csv.gz,number_of_reviews_l30d,int,feature,100.0,100.0,Reviews in the last 30 days.
+listings.csv.gz,availability_eoy,int,optional,100.0,100.0,Open days until the end of the year.
+listings.csv.gz,number_of_reviews_ly,int,feature,100.0,100.0,Reviews in the previous calendar year.
+listings.csv.gz,estimated_occupancy_l365d,int,optional,100.0,100.0,Inside Airbnb's estimate of booked nights in the last 365 days (derived from reviews).
+listings.csv.gz,estimated_revenue_l365d,float,leak,92.2,96.7,Estimated occupancy x price. Contains the label.
+listings.csv.gz,first_review,date,feature,80.7,90.4,Date of first review. Blank = no reviews (cold start).
+listings.csv.gz,last_review,date,feature,80.7,90.4,Date of latest review. Convert to days since last_scraped (recency).
+listings.csv.gz,review_scores_rating,float,feature,80.7,90.4,Overall rating (0-5). Blank when no reviews: add a missing indicator.
+listings.csv.gz,review_scores_accuracy,float,feature,80.7,90.4,Accuracy sub-score.
+listings.csv.gz,review_scores_cleanliness,float,feature,80.7,90.4,Cleanliness sub-score.
+listings.csv.gz,review_scores_checkin,float,feature,80.7,90.4,Check-in sub-score.
+listings.csv.gz,review_scores_communication,float,feature,80.7,90.4,Communication sub-score.
+listings.csv.gz,review_scores_location,float,feature,80.7,90.4,Location sub-score.
+listings.csv.gz,review_scores_value,float,feature,80.7,90.4,Value sub-score.
+listings.csv.gz,license,str,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,instant_bookable,bool,empty,0.0,0.0,Empty in this snapshot.
+listings.csv.gz,calculated_host_listings_count,int,feature,100.0,100.0,"Host's listings in this snapshot, all room types."
+listings.csv.gz,calculated_host_listings_count_entire_homes,int,optional,100.0,100.0,Host's entire-home listings.
+listings.csv.gz,calculated_host_listings_count_private_rooms,int,optional,100.0,100.0,Host's private-room listings.
+listings.csv.gz,calculated_host_listings_count_shared_rooms,int,optional,100.0,100.0,Host's shared-room listings.
+listings.csv.gz,reviews_per_month,float,feature,80.7,90.4,Average reviews per month. Blank when no reviews.
+calendar.csv.gz,listing_id,int,id,100.0,,Listing ID. Joins listings.id.
+calendar.csv.gz,date,date,drop,100.0,,"Calendar day, 365 days per listing starting at the scrape date."
+calendar.csv.gz,available,bool,optional,100.0,,"""t""/""f"" open that day. This schema has no price column here."
+calendar.csv.gz,minimum_nights,int,optional,100.0,,Minimum stay for that day.
+calendar.csv.gz,maximum_nights,int,optional,100.0,,Maximum stay for that day.
+reviews_summary.csv,listing_id,int,id,100.0,,Listing ID. Joins listings.id.
+reviews_summary.csv,date,date,optional,100.0,,Date of one review. No text or scores. Can build review counts in recent windows.
+neighbourhoods.csv,neighbourhood_group,str,empty,0.0,,Empty.
+neighbourhoods.csv,neighbourhood,str,id,100.0,,District name in Chinese (12 Taipei districts).

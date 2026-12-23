@@ -1,0 +1,35 @@
+# --- raw data: large and re-downloadable. Only the checksum manifest is tracked.
+data/raw/*/*
+!data/raw/*/SHA256SUMS
+!data/raw/2026-09-28/calendar.csv.gz
+!data/raw/2026-09-28/listings.csv.gz
+!data/raw/2026-09-28/listings_summary.csv
+!data/raw/2026-09-28/neighbourhoods.csv
+!data/raw/2026-09-28/neighbourhoods.geojson
+!data/raw/2026-09-28/reviews_summary.csv
+!data/raw/2026-03-31/listings.csv.gz
+!data/raw/2026-06-30/listings.csv.gz
+
+# --- generated data and artefacts (keep the folders via .gitkeep)
+data/interim/*
+data/processed/*
+models/*
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/processed/eligible_2026-03-31.parquet
+!data/processed/eligible_2026-06-30.parquet
+!data/processed/eligible_2026-09-28.parquet
+!models/.gitkeep
+
+# --- python / notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# --- editors / OS
+.DS_Store
+.vscode/
+.idea/
