@@ -1,0 +1,15 @@
+% Owner: P3
+% Page-1 teaser (Figure 1), set under the title across both columns with the CVPR kit's
+% \twocolumn trick. main.tex inputs this file in place of \maketitle.
+% Source of the figure: figures/P3_teaser.tex (see its header for how the illustration was made).
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
+\maketitle
+\begin{center}
+  \centering
+  \includegraphics[width=\textwidth]{P3_teaser}
+  \captionof{figure}{\textbf{\ours gives an Airbnb host a calibrated price range.} A Taipei host asks which nightly price fits the room and its amenities. We propose \ours, which calibrates a LightGBM range on held-out hosts and covers 79\% to 86\% of test prices. By comparison, the uncalibrated LightGBM range covers only 54\% to 62\%. The chart shows one schematic listing.}
+  \label{fig:teaser}
+\end{center}%
+\vspace{0.6em}
+}]

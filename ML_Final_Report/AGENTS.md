@@ -79,7 +79,7 @@ Page numbers are rough guides that help us stay under 8 pages together, nothing 
 | P3 Methods and code | `P3_Methods_Code/`: `3_0_method_intro`, `3b_method`, `4a_experimental_setup`, `code_submission/` | Opening paragraph of the Method ("We introduce ...", before P2's part), second part of the Method (the model), opening of the Experiments (settings, baselines, metrics, configuration), code for E3 | 1.7 pages |
 | P4 Experiments | `P4_Experiments/`: `4b_experiments` | Results and analysis in the Experiments | 1.6 pages |
 
-The method figure is P3's (source `P3_Methods_Code/figures/P3_pipeline.tex`, a full-width float defined in `3_0_method_intro.tex`). Cite it with `\cref{fig:pipeline}`. A page-1 main figure, if the group wants one, is still open.
+P3 made both figures. Figure 1 is the page-1 teaser (source `P3_Methods_Code/figures/P3_teaser.tex`, set under the title by `P3_Methods_Code/0_teaser.tex`, which `main.tex` inputs in place of `\maketitle`); cite it with `\cref{fig:teaser}`. Figure 2 is the method figure (source `P3_Methods_Code/figures/P3_pipeline.tex`, a full-width float defined in `3_0_method_intro.tex`); cite it with `\cref{fig:pipeline}`. Figure numbers follow automatically, so please cite by label.
 
 The `\section{Method}` and `\section{Experiments}` lines sit in `main.tex`, because two members write inside each of them. The Method opens with P3's one-paragraph introduction of the method, then P2's part, then P3's model subsections. P4's part comes after P3's opening paragraphs in the Experiments.
 
