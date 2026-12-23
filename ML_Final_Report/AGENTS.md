@@ -76,10 +76,12 @@ Page numbers are rough guides that help us stay under 8 pages together, nothing 
 |---|---|---|---:|
 | P1 Writing and integration | `P1_Writing_Integration/`: `0_abstract`, `1_introduction`, `2_related_work`, `6_conclusion` | Title and Abstract, Introduction, Related Work, Conclusion, References. Merges everything at the end | 2.5 pages |
 | P2 Data and problem | `P2_Data_Problem/`: `3a_problem_and_data`, `5_limitations`, `7_data_availability` | First part of the Method (problem formulation and data), Limitations, Data Availability | 1.7 pages |
-| P3 Methods and code | `P3_Methods_Code/`: `3b_method`, `4a_experimental_setup`, `code_submission/` | Second part of the Method (the model), opening of the Experiments (protocol, baselines, metrics, implementation details), code for E3 | 1.7 pages |
+| P3 Methods and code | `P3_Methods_Code/`: `3_0_method_intro`, `3b_method`, `4a_experimental_setup`, `code_submission/` | Opening paragraph of the Method ("We introduce ...", before P2's part), second part of the Method (the model), opening of the Experiments (settings, baselines, metrics, configuration), code for E3 | 1.7 pages |
 | P4 Experiments | `P4_Experiments/`: `4b_experiments` | Results and analysis in the Experiments | 1.6 pages |
 
-The `\section{Method}` and `\section{Experiments}` lines sit in `main.tex`, because two members write inside each of them. P3's part comes after P2's in the Method, and P4's part comes after P3's opening paragraphs in the Experiments.
+The method figure is P3's (source `P3_Methods_Code/figures/P3_pipeline.tex`, a full-width float defined in `3_0_method_intro.tex`). Cite it with `\cref{fig:pipeline}`. A page-1 main figure, if the group wants one, is still open.
+
+The `\section{Method}` and `\section{Experiments}` lines sit in `main.tex`, because two members write inside each of them. The Method opens with P3's one-paragraph introduction of the method, then P2's part, then P3's model subsections. P4's part comes after P3's opening paragraphs in the Experiments.
 
 ## 3. Practical tips
 
@@ -136,11 +138,11 @@ Some early notes, including our first outline, say things the code does not do. 
 | Easy to write | What the code actually does |
 |---|---|
 | single seed | 20 random host splits (seeds 42 to 61), averaged |
-| 5 models | B0, B1, CQR and two Mondrian CQR variants; B1 and CQR are also run without review features |
+| 5 models | Six compared methods: `\capr`, `\qrl`, `\ours`, `\ours-District`, `\ours-Price`, and `\ours{} w/o reviews` (the uncalibrated model is also run without reviews) |
 | all splits are host-disjoint | Fit and calibration never share a host, and neither does the Sep pilot test set. The backtest test sets do include returning hosts and listings |
 | host-clustered bootstrap | a bootstrap that resamples test hosts (as clusters) and the 20 seeds jointly: 2,000 resamples, 95% percentile interval, coverage only. Width and interval score have no CI |
 | the seed changes LightGBM's randomness | The seed sets the host split (in the Sep pilot, also the test hosts). LightGBM receives it too, but has no randomness at the default settings used |
-| B0 works on log price | B0 uses P10 and P90 of the price in TWD; only B1, CQR and Mondrian CQR use log price |
+| the capacity baseline works on log price | `\capr` uses P10 and P90 of the price in TWD; only `\qrl`, `\ours` and its variants use log price |
 | Zhongzheng and Datong always use the overall correction | Any group with fewer than 30 calibration listings uses it; how often depends on the split |
 | pre-registered extension | extension (the timing cannot be shown) |
 | future work: calibration per band or district | Already tried as Mondrian CQR (per district and per predicted-price quartile). It did not help the cheap listings, whose band is defined by the observed price |
@@ -163,7 +165,17 @@ Using the same symbols makes the paper read as one piece. P2 introduces them in 
 | `$\hat{Q}$` | conformal correction on the log scale |
 | `$[L(x), U(x)]$` | final interval in TWD |
 
-Model names: **B0** (capacity baseline), **B1** (quantile LightGBM), **CQR**, **Mondrian CQR**.
+Method names are LaTeX macros defined in `preamble.tex`, so a name changes everywhere at once. Please use the macros instead of typing the names:
+
+| Macro | Prints (provisional) | What it is | Old name in the repository |
+|---|---|---|---|
+| `\ours` | CalRange | our method: LightGBM quantile regression with conformal calibration on held-out hosts | CQR with reviews |
+| `\capr` | CapRange | baseline: 10th to 90th percentile of listings with the same guest capacity | B0 capacity |
+| `\qrl` | QR-LightGBM | baseline: LightGBM quantile regression without calibration | B1 with reviews |
+| `\ours-District`, `\ours-Price` | CalRange-District, CalRange-Price | group-wise (Mondrian) calibration by district or by predicted price | Mondrian CQR district / pred band |
+| `\ours{} w/o reviews` | CalRange w/o reviews | `\ours` without the review features | CQR no reviews |
+
+The names are provisional until the group agrees on them.
 
 Evaluation names: **Mar→Jun**, **Jun→Sep**, **Sep pilot**.
 

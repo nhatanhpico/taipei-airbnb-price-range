@@ -1,0 +1,155 @@
+% Owner: P3. Method figure (fig:pipeline, full width), standalone TikZ.
+% Both panels start from the same training listings and end with the same six test listings.
+%   (a) training listings -> LightGBM (2) -> ranges, all centred; no calibration.
+%   (b) the same listings, centred, split by host (1): fitting hosts -> LightGBM (2) on the left -> ranges;
+%       unseen hosts -> calibration (3) -> the 80% quantile (4) -> widen every range (5), on one vertical line.
+% Arrows are straight except the curved one to LightGBM in (b). Step badges keep a clear gap from every block and line.
+% Colours: shades of blue = hosts; grey bar = LightGBM range; green/red = price inside/outside;
+% orange = calibration only. All text is black except the orange "80% quantile", which names the dashed line.
+% The six listings are schematic; the coverage figures come from the saved results.
+% Build:  pdflatex P3_pipeline.tex   ->  P3_pipeline.pdf
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{pifont}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+
+\definecolor{ink}{RGB}{50,50,50}
+\definecolor{barc}{RGB}{150,150,150}
+\definecolor{ext}{RGB}{242,163,82}
+\definecolor{miss}{RGB}{204,62,52}
+\definecolor{hit}{RGB}{46,132,78}
+\definecolor{cal}{RGB}{226,121,36}
+\definecolor{calt}{RGB}{185,88,12}% darker orange for the "80% quantile" text, readable on the light box
+% five hosts in one blue-teal family
+\definecolor{c1}{RGB}{31,74,135}\definecolor{c2}{RGB}{58,118,186}\definecolor{c3}{RGB}{118,166,219}
+\definecolor{c4}{RGB}{38,120,140}\definecolor{c5}{RGB}{105,175,185}
+% test listings: one colour, since they need not share hosts with the training listings
+\definecolor{tc}{RGB}{78,104,130}
+
+\tikzset{
+  arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.8pt, draw=ink},
+  carr/.style={-{Stealth[length=6pt,width=5pt]}, line width=1.2pt, draw=cal},
+  card/.style={draw=black!35, fill=white, rounded corners=3pt, line width=0.6pt},
+  lbl/.style={font=\small, color=black},
+  badge/.style={circle, fill=ink, text=white, font=\footnotesize\bfseries, inner sep=0pt, minimum size=12pt},
+  brc/.style={decorate, decoration={brace, mirror, amplitude=4pt}, line width=0.7pt, draw=ink},
+  house/.pic={\fill[#1] (-0.11,0) rectangle (0.11,0.15); \fill[#1] (-0.15,0.14) -- (0,0.27) -- (0.15,0.14) -- cycle;
+              \fill[white] (-0.03,0) rectangle (0.03,0.08);},
+  tree/.pic={\draw[ink, line width=0.55pt] (0,0.30) -- (-0.22,0.10) (0,0.30) -- (0.22,0.10)
+               (-0.22,0.10) -- (-0.33,-0.10) (-0.22,0.10) -- (-0.11,-0.10) (0.22,0.10) -- (0.11,-0.10) (0.22,0.10) -- (0.33,-0.10);
+             \fill[c2] (0,0.30) circle (1.7pt) (-0.22,0.10) circle (1.7pt) (0.22,0.10) circle (1.7pt);
+             \fill[c3] (-0.33,-0.10) circle (1.7pt) (-0.11,-0.10) circle (1.7pt) (0.11,-0.10) circle (1.7pt) (0.33,-0.10) circle (1.7pt);},
+}
+
+% six schematic test listings: y / lower / upper / widened lower / widened upper / price / inside before / inside after / colour
+\newcommand{\rows}{3.32/3.00/4.27/2.25/5.44/5.10/0/1/tc, 3.01/2.55/3.56/1.91/4.52/3.18/1/1/tc, 2.70/4.07/5.33/3.18/6.65/4.83/1/1/tc,
+  2.39/5.33/6.85/4.23/8.47/6.34/1/1/tc, 2.08/4.57/5.84/3.60/7.26/6.25/0/1/tc, 1.77/2.80/3.81/2.12/4.83/1.05/0/0/tc}
+
+% training listings, centred at x = #1: ten listings of five hosts,
+% 0.33 between houses of a host and 0.55 between hosts; fitting hosts are the first seven houses
+\newcommand{\trainrow}[1]{
+  \node[font=\small] at (#1,7.88) {Training listings};
+  \draw[card, fill=black!2] ({#1-2.325},7.18) rectangle ({#1+2.325},7.62);
+  \foreach \dx/\c in {-1.925/c1,-1.595/c1,-1.265/c1,-0.715/c2,-0.385/c2,0.165/c3,0.495/c3,1.045/c4,1.375/c4,1.925/c5}{\pic at ({#1+\dx},7.265) {house=\c};}
+}
+
+% LightGBM card centred at x = #1 (width 2.9), with its badge on the left and the arrow down to the plot
+\newcommand{\lgbm}[1]{
+  \draw[card] ({#1-1.45},4.95) rectangle ({#1+1.45},5.75);
+  \node[badge] at ({#1-1.8},5.35) {2};
+  \pic[scale=0.9] at ({#1-0.95},5.33) {tree};
+  \node[anchor=west, align=left, font=\small, inner sep=0pt] at ({#1-0.36},5.35) {LightGBM\\[-3pt]Quantile loss};
+  \draw[arr] (#1,4.95) -- (#1,3.56);
+}
+
+% price plot: test listings bracketed on the left, ticks, axis title
+\newcommand{\priceplot}{
+  \draw[decorate, decoration={brace, amplitude=4pt}, line width=0.7pt, draw=ink] (0.3,1.62) -- (0.3,3.47);
+  \node[lbl, rotate=90] at (-0.24,2.545) {Test listings};
+  \fill[black!4] (0.78,1.55) rectangle (8.65,3.52);
+  \foreach \x/\t in {1.28/1{,}000, 2.55/1{,}500, 3.81/2{,}000, 5.08/2{,}500, 6.34/3{,}000, 7.61/3{,}500}{
+    \draw[white, line width=0.9pt] (\x,1.55) -- (\x,3.52);
+    \draw[black!55, line width=0.5pt] (\x,1.55) -- (\x,1.48);
+    \node[lbl, anchor=north] at (\x,1.46) {\t};
+  }
+  \draw[black!55, line width=0.6pt] (0.78,1.55) -- (8.65,1.55);
+  \node[font=\small] at (4.715,0.83) {Price (NT\$ per night)};
+  \foreach \y/\lo/\hi/\elo/\ehi/\p/\bin/\ain/\c in \rows {\pic[scale=0.85] at (0.56,\y-0.1) {house=\c};}
+}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+
+% =================================================================== (a): everything centred
+\begin{scope}
+\node[font=\normalsize\bfseries, anchor=west] at (0.05,8.32) {(a) \textsc{QR-LightGBM}: Uncalibrated Ranges};
+\trainrow{4.6}
+\draw[arr] (4.6,7.18) -- node[lbl, right=3pt] {Model fit on training listings} (4.6,5.75);
+\lgbm{4.6}
+\node[lbl, anchor=west, align=left] at (4.75,4.25) {No calibration:\\[-1pt]ranges used as predicted};
+\priceplot
+\foreach \y/\lo/\hi/\elo/\ehi/\p/\bin/\ain/\c in \rows {
+  \draw[barc, line width=3pt, line cap=round] (\lo,\y) -- (\hi,\y);
+  \ifnum\bin=1 \fill[hit] (\p,\y) circle (2.6pt); \else \fill[miss] (\p,\y) circle (2.6pt); \fi
+}
+\node at (4.59,0.38) {\textcolor{miss}{\ding{55}}\ \ Too narrow: covers \textbf{54\% to 62\%} of test prices};
+\end{scope}
+
+% divider
+\draw[black!30, dashed, line width=0.7pt] (8.95,0.15) -- (8.95,8.45);
+
+% =================================================================== (b)
+\begin{scope}[xshift=9.6cm]
+\node[font=\normalsize\bfseries, anchor=west] at (0.05,8.32) {(b) \textsc{CalRange}: Calibrated on Unseen Hosts};
+\trainrow{4.6}
+
+% (1) the same listings, split by host: braces span exactly the fitting and the unseen houses
+\draw[brc] (2.525,7.1) -- (5.245,7.1);
+\draw[brc] (5.495,7.1) -- (6.675,7.1);
+\node[badge] at (2.76,6.69) {1};
+\node[lbl, anchor=base] at (3.885,6.66) {Fitting hosts};
+\node[lbl, anchor=base] at (6.085,6.66) {Unseen hosts};
+
+% (2) LightGBM on the fitting hosts, on the left; a smooth S-curve whose last 2 mm are straight, so the head sits clear of the bend
+\draw[arr] (3.885,6.48) .. controls (3.885,5.95) and (1.6,6.45) .. (1.6,5.95) -- (1.6,5.75);
+\lgbm{1.6}
+
+% (3) conformal calibration on the unseen hosts; (4) the 80% quantile of their scores
+\draw[carr] (6.085,6.54) -- (6.085,6.0);
+\draw[arr] (3.05,5.35) -- (3.5,5.35);
+\draw[card, draw=cal!75, fill=cal!6, line width=0.8pt] (3.5,4.42) rectangle (8.65,6.0);
+\node[badge] at (3.84,5.66) {3};
+\node[lbl, anchor=west] at (4.11,5.66) {Calibrate for guaranteed coverage};
+\foreach \i/\h in {0/0.027,1/0.040,2/0.058,3/0.080,4/0.104,5/0.132,6/0.162,7/0.199,8/0.254,9/0.306}{
+  \ifnum\i<8 \pgfmathsetmacro{\xx}{4.11+\i*0.28}\fill[black!50] (\xx,4.62) rectangle ++(0.19,\h);
+  \else \pgfmathsetmacro{\xx}{4.25+\i*0.28}\fill[black!22] (\xx,4.62) rectangle ++(0.19,\h); \fi
+}
+\draw[black!55, line width=0.5pt] (4.04,4.62) -- (7.03,4.62);
+% dashed line in the middle of the gap between the last dark bar (ends 6.26) and the first light bar (starts 6.49)
+\draw[calt, dashed, line width=1.1pt] (6.375,4.55) -- (6.375,4.86);
+\node[badge] at (6.375,5.20) {4};
+\node[lbl, anchor=west, text=calt] at (6.64,5.20) {80\% quantile};
+
+% (5) widen every range; this arrow continues the line of the arrow from the unseen hosts
+\draw[carr] (6.085,4.42) -- (6.085,3.56);
+\node[badge] at (6.44,3.97) {5};
+\node[lbl, anchor=west, inner sep=0pt] at (6.73,3.97) {Widen ranges};
+
+\priceplot
+\foreach \y/\lo/\hi/\elo/\ehi/\p/\bin/\ain/\c in \rows {
+  \draw[ext, line width=3pt, line cap=round] (\elo,\y) -- (\ehi,\y);
+  \draw[barc, line width=3pt] (\lo,\y) -- (\hi,\y);
+  \ifnum\ain=1 \fill[hit] (\p,\y) circle (2.6pt); \else \fill[miss] (\p,\y) circle (2.6pt); \fi
+}
+\node at (4.59,0.38) {\textcolor{hit}{\ding{51}}\ \ Calibrated: covers \textbf{79\% to 86\%} of test prices};
+\end{scope}
+
+% =================================================================== shared legend (one text line, evenly spaced)
+\node[font=\small] at (8.9,-0.26) {%
+  \textcolor{hit}{\raisebox{-0.62ex}{\Large\textbullet}}\, Price inside its range\hspace{1.2em}%
+  \textcolor{miss}{\raisebox{-0.62ex}{\Large\textbullet}}\, Price outside its range\hspace{1.2em}%
+  \textcolor{barc}{\rule[0.35ex]{0.55cm}{3pt}}\, LightGBM range\hspace{1.2em}%
+  \textcolor{ext}{\rule[0.35ex]{0.55cm}{3pt}}\, Calibration margin};
+
+\end{tikzpicture}
+\end{document}
