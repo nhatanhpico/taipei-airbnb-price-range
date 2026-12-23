@@ -1,6 +1,6 @@
 # Taipei 2026 detailed listings snapshots
 
-Source confirmed by the data collector for all three snapshots: [Inside Airbnb, Get the Data](https://insideairbnb.com/get-the-data/), Taipei snapshot dated 28 September 2026 (listing scrape dates include 28–29 September). Inside Airbnb publishes its downloadable city data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); credit Inside Airbnb when reusing these files. The September files match the previously recorded manifest. Local checksums verify byte consistency, not independent source authenticity.
+Source confirmed by the data collector for all three snapshots: [Inside Airbnb, Get the Data](https://insideairbnb.com/get-the-data/), Taipei snapshots dated 31 March, 30 June and 28 September 2026. The table below lists the September files. Inside Airbnb publishes its downloadable city data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); credit Inside Airbnb when reusing these files. The September files match the previously recorded manifest. Local checksums verify byte consistency, not independent source authenticity.
 
 | File | Contents |
 |---|---|

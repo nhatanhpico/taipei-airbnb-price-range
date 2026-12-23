@@ -3,6 +3,9 @@
 **Group 13 · Introduction to Machine Learning (115-1) · Final project, Level 3**
 姜明志 · 阮梅日英 · 五惺惺 · Olga (洛珈) · December 2026
 
+> **Extended write-up.** The paper is in [`ML_Final_Report/`](../ML_Final_Report/). This longer version uses the names
+> in the code: B0 is CapRange, B1 is QR-LightGBM and CQR is CalRange in the paper.
+
 Every number in this report comes from a file in this repository. The section *Reproducing this report* gives
 the commands that regenerate them.
 
@@ -41,7 +44,7 @@ Our contributions are:
    repeated over 20 host splits.
 3. An evaluation of coverage by price level and district, with confidence intervals that account for both
    the calibration split and the clustering of listings by host.
-4. A pre-registered extension, Mondrian CQR, which did not meet its success criterion. We report it anyway.
+4. An extension, Mondrian CQR, which did not meet its success criterion. We report it anyway.
 
 ## 2. Data
 
@@ -179,7 +182,7 @@ whether the test listing or its host appeared in the training snapshot.
 - **September pilot.** This is the same pipeline inside one snapshot, with about 261 test listings per seed. It
   is a sanity check, not a temporal test.
 - **20 seeds.** Every run is repeated with seeds 42–61. In a backtest the test quarter is fixed, so the seed
-  changes only the fit/calibration host split and LightGBM's randomness. In the pilot it also changes the test
+  changes only the fit/calibration host split (LightGBM has no randomness at these settings). In the pilot it also changes the test
   hosts.
 - **Confidence intervals.** For each mean coverage, we compute a 95% percentile bootstrap with 2,000 draws. Each
   draw resamples the 20 seeds and the test hosts together, keeping all of a host's listings together. It
@@ -328,7 +331,8 @@ See the [README](../README.md) for setup details.
 
 Cleaning, the split and the EDA notebooks (01–03) were shared team work. **AI tools:** Claude Code (Anthropic)
 was used for the evaluation step. It wrote `src/final_results.py` and its tests, produced figures EVAL_02–05,
-regenerated the selected-scope EDA and drafted this report and the documentation updates. Every number it
+regenerated the selected-scope EDA and drafted this report and the documentation updates. It also drafted the abstract,
+introduction, related work and conclusion of the paper, which the team then edited, and the repository README. Every number it
 reports was checked against the saved metrics files, either by the script itself or by the team.
 
 ## References

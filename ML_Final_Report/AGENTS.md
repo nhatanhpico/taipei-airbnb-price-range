@@ -129,9 +129,9 @@ The `\section{Method}` and `\section{Experiments}` lines sit in `main.tex`, beca
 ## 4. Facts and numbers: where to look, and what is easy to get wrong
 
 **Source.**
-- The project's private GitHub repository (ask the group for access), branch `main` at commit `c302b8f` (2026-12-08). The repository URL should not appear in the paper.
+- The project's GitHub repository, branch `main`. The results have not changed since commit `c302b8f` (2026-12-08). The repository shows our names, so its URL would break the anonymity of the paper.
 - The project zip shared in early December is older: it has no 20-seed runs and no Mondrian CQR.
-- `reports/final_report.md` on the open branch `docs/final-update` is a full earlier draft. It is handy raw material, but check its numbers against the CSV files.
+- `reports/final_report.md` is a full earlier draft. It is handy raw material, but check its numbers against the CSV files.
 
 Some early notes, including our first outline, say things the code does not do. A heads-up so nobody loses time:
 
@@ -236,7 +236,7 @@ Use as much or as little of this as you like. All paths are in the repository.
   - limitations: quotes are not transactions; three districts in one city over one year; returning hosts and listings; no tuning; hard-coded 2026 holidays; locally generated March and June checksums.
 - **Dataset links:**
   - Inside Airbnb, in the form `https://data.insideairbnb.com/taiwan/northern-taiwan/taipei/<date>/data/listings.csv.gz`, licence CC BY 4.0.
-  - Link to Inside Airbnb rather than our private repository.
+  - Link to Inside Airbnb rather than our repository.
   - Old snapshots can disappear, so it is worth clicking the links again just before submitting.
 
 ### P3: model part of the Method, opening of the Experiments, code for E3
