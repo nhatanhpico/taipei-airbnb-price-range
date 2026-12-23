@@ -1,12 +1,30 @@
 % Owner: P1
 % About: 0.4 page
-% Ideas: Airbnb and hedonic price modelling; quantile regression and gradient boosting;
-%          conformal prediction (split conformal, CQR); conformal prediction under
-%          distribution shift and non-exchangeable data.
-% Subsections or run-in paragraph headings: your choice. The reference paper (Pantheon360)
-% uses run-in bold headings, for example \paragraph{Conformal prediction.}
 
 \section{Related Work}
 \label{sec:related}
 
-\TODO{P1}{Related work.}
+\paragraph{Airbnb and housing prices.}
+Hedonic pricing explains the price of a good through its characteristics~\cite{rosen1974hedonic}.
+Applied to Airbnb listings in five Canadian metropolitan areas, it links prices to physical features, location, and host characteristics~\cite{gibbs2018pricing}.
+Later work predicts Airbnb prices with machine learning on listing, host, and review features~\cite{kalehbasti2021airbnb}, and Airbnb itself has described a system that suggests a price for each listing and night~\cite{ye2018customized}.
+These studies explain or predict a single price.
+We use similar features but predict a range, and we evaluate whether the range keeps its stated coverage.
+
+\paragraph{Quantile regression.}
+Quantile regression estimates a chosen quantile of the target instead of its mean~\cite{koenker1978regression}, so two quantiles give a range that can widen for listings that are harder to price.
+Gradient boosting~\cite{friedman2001greedy} fits such models by changing the loss function, and LightGBM~\cite{ke2017lightgbm} is an efficient implementation for tabular data.
+The estimated quantiles come with no finite-sample coverage guarantee, and in our experiments they are far too narrow.
+
+\paragraph{Conformal prediction.}
+Conformal prediction turns the output of any model into a set with guaranteed marginal coverage when the data are exchangeable~\cite{vovk2005algorithmic}, and its split version needs only one held-out calibration set~\cite{lei2018distribution}.
+CQR applies this idea to quantile regression and keeps the adaptive width~\cite{romano2019conformalized}.
+The guarantee is an average over all listings; exact coverage for every individual input is impossible without further assumptions~\cite{barber2021limits}.
+Mondrian, or group-conditional, variants calibrate each group separately~\cite{vovk2005algorithmic,vovk2013conditional}, which we test as an extension.
+For real estate, conformal prediction has given price regions for London properties~\cite{bellotti2017reliable}, and a study of Oslo found that uncorrected intervals are too wide in some areas and too narrow in others~\cite{hjort2025uncertainty}.
+We find a similar unevenness across price levels.
+
+\paragraph{Shift and dependence.}
+Exchangeability fails when data change over time or come in groups.
+Proposed remedies include reweighting the calibration data under covariate shift~\cite{tibshirani2019conformal} or drift~\cite{barber2023conformal}, updating the miscoverage level online~\cite{gibbs2021adaptive}, and conformal methods for grouped observations~\cite{dunn2023distribution}.
+We do not add such a correction. Instead, we keep hosts disjoint between fitting and calibration and measure how standard CQR behaves one quarter ahead.
