@@ -1,5 +1,4 @@
 % Owner: P1
-% About: 0.4 page
 
 \section{Related Work}
 \label{sec:related}
@@ -20,11 +19,12 @@ The estimated quantiles come with no finite-sample coverage guarantee, and in ou
 Conformal prediction turns the output of any model into a set with guaranteed marginal coverage when the data are exchangeable~\cite{vovk2005algorithmic}, and its split version needs only one held-out calibration set~\cite{lei2018distribution}.
 CQR applies this idea to quantile regression and keeps the adaptive width~\cite{romano2019conformalized}.
 The guarantee is an average over all listings; exact coverage for every individual input is impossible without further assumptions~\cite{barber2021limits}.
-Mondrian, or group-conditional, variants calibrate each group separately~\cite{vovk2005algorithmic,vovk2013conditional}, which we test as an extension.
+Mondrian, or group-conditional, variants calibrate each group separately~\cite{vovk2013conditional,vovk2005algorithmic}, which we test as an extension.
 For real estate, conformal prediction has given price regions for London properties~\cite{bellotti2017reliable}, and a study of Oslo found that uncorrected intervals are too wide in some areas and too narrow in others~\cite{hjort2025uncertainty}.
 We find a similar unevenness across price levels.
 
 \paragraph{Shift and dependence.}
-Exchangeability fails when data change over time or come in groups.
-Proposed remedies include reweighting the calibration data under covariate shift~\cite{tibshirani2019conformal} or drift~\cite{barber2023conformal}, updating the miscoverage level online~\cite{gibbs2021adaptive}, and conformal methods for grouped observations~\cite{dunn2023distribution}.
-We do not add such a correction. Instead, we keep hosts disjoint between fitting and calibration and measure how standard CQR behaves one quarter ahead.
+Exchangeability fails when data change over time or are grouped.
+Proposed remedies include reweighting the calibration data under covariate shift~\cite{tibshirani2019conformal} or drift~\cite{barber2023conformal}, updating the miscoverage level online~\cite{gibbs2021adaptive}, and applying conformal methods for grouped observations~\cite{dunn2023distribution}.
+No such correction is implemented in this study.
+Instead, hosts are kept disjoint between fitting and calibration, and the performance of standard CQR is measured one quarter ahead.

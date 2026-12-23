@@ -1,23 +1,24 @@
 % Owner: P1
-% About: 0.4 page
-% Numbers: EVAL_02_model_comparison.md, EVAL_coverage_ci_by_subgroup.csv
+% Method names are defined in preamble.tex.
+% Numbers: reports/figures/EVAL_02_model_comparison.md, EVAL_coverage_ci_by_subgroup.csv
 
-\section{Conclusion}
+\section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-We studied whether 80\% price ranges for Taipei Airbnb homes stay reliable one quarter after they are fitted.
-On average they do, provided the model is calibrated.
-LightGBM quantiles alone cover 54--62\% of quoted prices, while CQR covers 80.4\% and 85.5\% in the two chronological backtests and 79.5\% in the pilot.
-CQR ranges are also narrower on average than those of the capacity baseline and cover more in every setting, so the gain does not come from wider ranges alone.
+This study examined whether 80\% price ranges for Taipei Airbnb homes remain reliable one quarter after fitting.
+On average, these ranges do remain reliable, provided the model is calibrated.
+\qrl alone covers 54--62\% of quoted prices, while \ours covers 80.4\% and 85.5\% in the two chronological backtests and 79.5\% in the pilot.
+\ours is also narrower on average than \capr and provides greater coverage in every setting, indicating that the improvement is not solely due to wider ranges.
 
-The 80\% level does not hold everywhere.
-Coverage from a single host split can fall well away from the average, from 72\% to 93\% across the two backtests.
-Cheap listings are covered only 63--72\% of the time, and mid-priced listings 92--94\%.
-A separate correction per district or per predicted-price group did not fix this.
-The cheap group is defined by the observed price, which is unknown at prediction time, so a correction based on the predicted price cannot target it directly.
-In practice, a host can read our ranges as right about 80\% of the time overall, but should trust them less for the cheapest homes.
+The 80\% coverage level is not achieved uniformly.
+Coverage from a single host split can deviate substantially from the average, ranging from 72\% to 93\% across the two backtests.
+Inexpensive listings are covered only 63--72\% of the time, while mid-priced listings achieve 92--94\% coverage.
+Applying a separate correction per district or per predicted-price group did not resolve this issue.
+The inexpensive group is defined by the observed price, which is unknown at prediction time, so a correction based on the predicted price cannot directly address this group.
+In practice, hosts can interpret these ranges as accurate approximately 80\% of the time overall, but should exercise caution when applying them to the least expensive homes.
 
 \paragraph{Future work.}
 The most direct next step is a quantile model that places its ranges better for cheap listings, since correcting each group separately did not help them.
-With more snapshots, seasonal features could be added, and the correction could be updated over time with methods built for distribution shift~\cite{gibbs2021adaptive,barber2023conformal}.
-Finally, our labels are quoted prices. Data on completed bookings would show whether the same ranges describe what guests actually pay.
+With more snapshots, seasonal features could be added, and the correction could be updated over time with methods built for distribution shift~\cite{barber2023conformal,gibbs2021adaptive}.
+Finally, our labels are quoted prices.
+Data on completed bookings would show whether the same ranges describe what guests actually pay.

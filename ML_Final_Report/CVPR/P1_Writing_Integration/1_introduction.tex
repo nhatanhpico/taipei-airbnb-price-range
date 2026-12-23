@@ -1,34 +1,36 @@
 % Owner: P1
-% About: 0.8 page
-% Numbers: EVAL_02_model_comparison.md, EVAL_coverage_ci_by_subgroup.csv,
+% Method names are defined in preamble.tex.
+% Numbers: reports/figures/EVAL_02_model_comparison.md, EVAL_coverage_ci_by_subgroup.csv
 %          three_snapshot_quality.csv, three_snapshot_overlap.csv
 
 \section{Introduction}
 \label{sec:intro}
 
-Setting a nightly price is one of the first decisions an Airbnb host makes, and one of the hardest to check.
-Hosts usually look at similar homes nearby, but those homes differ in size, amenities, and location, and their prices vary widely.
-A model that returns one number hides this variation.
-A range is more useful: it tells a host which prices are normal for a comparable home, and it is wide when the model is unsure.
+One of the first choices an Airbnb host makes is how to set a nightly price, and it's one of the hardest ones to nail.
+Hosts usually look for similar homes in the area but those homes are all different in size, amenities, and location and the prices are all over the place.
+A model that outputs a single number hides this variation.
+A range is more useful, it tells a host what prices are normal for a comparable home, and it is wide when the model is unsure.
 
-A range only helps if its stated level can be trusted.
-We therefore study the following task: given the features of a listing, predict a lower and an upper price that contain the quoted nightly price 80\% of the time, with a range as narrow as possible.
-We focus on entire homes in the Wanhua, Zhongzheng, and Datong districts of Taipei, quoted for short weekday stays.
-Our main question is whether ranges fitted on one quarterly snapshot still cover about 80\% of the prices quoted in the next quarter, and for which listings they fail.
+A price range is only useful if its stated coverage level is reliable.
+This study addresses the following task (\cref{fig:teaser}): given the features of a listing, predict lower and upper bounds that contain the quoted nightly price 80\% of the time, while keeping the range as narrow as possible.
+The analysis focuses on entire homes in the Wanhua, Zhongzheng, and Datong districts of Taipei, quoted for short weekday stays.
+The primary research question is whether ranges fitted on one quarterly snapshot continue to cover approximately 80\% of prices quoted in the next quarter, and for which listings they fail.
 
-Three properties of the data make this difficult.
-First, prices are heavy-tailed: in the September 2026 snapshot the median is about 2,570 TWD and the maximum is 109,053 TWD.
-Second, listings are not independent. The 1,306 eligible September listings belong to only 317 hosts, and one host often offers several similar units, so a random split would place near-copies on both sides.
-Third, the market changes between quarters, as new listings appear and old ones leave, while 730 of the September listings were already present in June.
-The coverage guarantee of standard conformal prediction assumes exchangeable data~\cite{vovk2005algorithmic,lei2018distribution}, and both the repeated hosts and the changing market strain that assumption.
-Whether the 80\% level holds is therefore something we have to measure.
+Three characteristics of the data complicate this task.
+First, prices exhibit a heavy-tailed distribution: in the September 2026 snapshot, the median price is approximately 2,570 TWD, while the maximum reaches 109,053 TWD.
+Second, listings are not independent; the 1,306 eligible September listings are managed by only 317 hosts, with many hosts offering multiple similar units, so a random split may assign near-duplicate listings to both sides.
+Third, the market evolves between quarters as new listings appear and old ones are removed, with 730 of the September listings already present in June.
+The coverage guarantee of standard conformal prediction relies on the assumption of exchangeable data~\cite{lei2018distribution,vovk2005algorithmic}, which is challenged by both repeated hosts and market changes.
+Therefore, whether the 80\% coverage level holds must be empirically evaluated.
 
-We start from a baseline that mirrors how hosts compare homes of the same capacity, then train LightGBM~\cite{ke2017lightgbm} to predict the two price quantiles, and finally calibrate these quantiles with conformalized quantile regression (CQR)~\cite{romano2019conformalized} on hosts that were not used for fitting.
-Our contributions are:
+The analysis begins with a baseline, \capr, that reflects how hosts compare homes of the same capacity, followed by training LightGBM~\cite{ke2017lightgbm} to predict two price quantiles (\qrl).
+These quantiles are then calibrated using conformalized quantile regression (CQR)~\cite{romano2019conformalized} on hosts excluded from model fitting, which gives our method, \ours.
+The main contributions are as follows:
 \begin{itemize}
-    \item \textbf{A clearly scoped problem.} We define one set of eligibility rules for three quarterly snapshots, remove the columns that leak the price, and keep hosts disjoint between fitting and calibration (\cref{sec:method}).
-    \item \textbf{A calibrated pipeline.} We compare each step from the capacity baseline to the quantile model to CQR, and we also test CQR with a separate correction per district or per predicted-price group.
-    \item \textbf{A validation over time.} We use two chronological backtests and a host-held-out pilot, repeat each over 20 host splits, and report coverage by district and price level with confidence intervals that respect the grouping of listings by host (\cref{sec:experiments}).
+    \item \textbf{A clearly scoped problem.} A single set of eligibility rules is defined for three quarterly snapshots, columns that could leak the price are removed, and hosts are kept disjoint between fitting and calibration.
+    \item \textbf{A calibrated pipeline.} Each step is compared, from \capr to \qrl to \ours, and \ours is also tested with a separate correction per district (\ours-District) or per predicted-price group (\ours-Price).
+    \item \textbf{A validation over time.} Two chronological backtests and a host-held-out pilot are conducted, each repeated over 20 host splits.
+    Coverage is reported by district and price level, with confidence intervals that account for the grouping of listings by host (\cref{sec:experiments}).
 \end{itemize}
 
-In short, calibration raises average coverage from 54--62\% to 79--86\%, but cheap listings remain under-covered in every setting.
+In summary, calibration increases average coverage from 54--62\% to 79--86\%; however, inexpensive listings remain under-covered in all settings.
