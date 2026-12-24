@@ -5,11 +5,11 @@
 % The method figure (fig:pipeline) is defined here as a full-width float; source: figures/P3_pipeline.tex.
 % The steps 1 to 5 of the figure are explained in the text of 3b_method.tex, so the caption stays short.
 
-We introduce \ours (\cref{fig:pipeline}), a method that gives each listing a price range calibrated to a target coverage. \ours builds on LightGBM quantile regression~\cite{ke2017lightgbm}, which predicts a lower and an upper quantile of the log price from the attributes of each listing. The resulting ranges carry no guarantee of covering 80\% of test prices (\cref{fig:pipeline}a). \ours therefore adds conformal calibration~\cite{romano2019conformalized}. It scores the ranges on hosts that the model has never seen. It then moves every bound by one correction learned from these scores (\cref{fig:pipeline}b, steps 1 to~5). The calibrated ranges reach a marginal coverage of at least $1-\alpha$ (80\% for $\alpha=0.2$) under exchangeability (\cref{sec:method-conformal}).
+We introduce \ours (\cref{fig:pipeline}), a method that gives each listing a price range calibrated to a target coverage. It builds on LightGBM quantile regression~\cite{ke2017lightgbm}, which predicts a lower and an upper quantile of the log price from the attributes of each listing. The resulting ranges carry no guarantee of covering 80\% of test prices (\cref{fig:pipeline}a). With conformal calibration~\cite{romano2019conformalized}, \ours scores the ranges on hosts that the model has never seen and then moves every bound by one correction learned from these scores (\cref{fig:pipeline}b, steps 1 to~5). The calibrated ranges reach a marginal coverage of at least $1-\alpha$ (80\% for $\alpha=0.2$) under exchangeability (\cref{sec:method-conformal}).
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{P3_pipeline}
-  \caption{\textbf{Overview of \ours.} (a)~LightGBM quantile regression gives ranges that are too narrow. (b)~\ours calibrates them on hosts the model has never seen. Steps 1 to 5 are described in \cref{sec:method-features,sec:method-quantile,sec:method-conformal}. The six test listings are schematic.}
+  \caption{\textbf{Overview of \ours.} (a)~LightGBM, fitted on the fitting hosts of (b), gives ranges that are too narrow. (b)~\ours calibrates them on hosts the model has never seen. Steps 1 to 5 are described in \cref{sec:method-features,sec:method-quantile,sec:method-conformal}. The six test listings are schematic.}
   \label{fig:pipeline}
 \end{figure*}

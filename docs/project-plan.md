@@ -8,7 +8,7 @@
 | Dec 7 · Data and scope ready | ✅ Done | Three snapshots, approved Monday–Friday scope, filter counts: `reports/three_snapshot_*.csv`, `reports/data_section.md` |
 | Dec 10 · Results review | ✅ Done early | 20-seed backtests and pilot (PR #6), independent validation and tests (PR #7), comparison table, subgroup CIs and feature importance (PR #8): `reports/final_results.md` |
 | Dec 14 · Presentation ready | ✅ Done | Slides and the recorded presentation (kept outside this repository) |
-| Written report (CVPR format) | 🟡 All sections drafted | [`ML_Final_Report/`](../ML_Final_Report/). Still to do: cut to 8 pages and a final read by everyone |
+| Written report (CVPR format) | 🟡 Final version, 8 pages | [`ML_Final_Report/`](../ML_Final_Report/). Still to do: a final read by everyone |
 
 The missing-data fallback below was not needed: all three quarters were usable, so both backtests ran.
 

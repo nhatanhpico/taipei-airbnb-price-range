@@ -61,3 +61,23 @@
 %%
 % \usepackage{soul}
 % \setuldepth{foobar}
+
+%% [report] Table captions sit above the tables, as the kit asks; this puts the caption skip below them.
+\captionsetup[table]{position=above}
+
+%% [report] Table design system shared by all five tables: Times body text, sans-serif section bars,
+%% CalRange marked by an orange row (no icon), coverage cells shaded by their distance from the 80% target.
+\usepackage{colortbl}
+\usepackage{tabularx}
+\definecolor{secbg}{HTML}{E7EBEF}\definecolor{secfg}{HTML}{18212B}% section bars (text darkened for contrast)
+\definecolor{calrow}{HTML}{FCEDDC}\definecolor{caldark}{HTML}{965A23}% CalRange row and label
+\definecolor{datarow}{HTML}{F1EBE3}% final eligible set in Table 1
+\definecolor{tabslate}{HTML}{596675}% secondary text
+\newcommand{\secbar}[1]{{\scshape\rule[-0.85ex]{0pt}{2.9ex}\color{secfg}#1}}% template font: small caps
+\newcommand{\grouprow}[2]{\rowcolor{secbg}[0pt][0pt]\multicolumn{#1}{@{}l@{}}{\hspace{\tabcolsep}\secbar{#2}}\\}% full-width section bar
+\newcommand{\sig}{\makebox[0pt][l]{$^\ast$}}% 95% interval excludes 80%; hangs right of the number, so decimals stay aligned
+\newcommand{\oursrow}{\textcolor{caldark}{\textbf{\ours}}}% method label in the shaded CalRange row
+\newcommand{\second}[1]{\underline{#1}}% second-lowest interval score
+% coverage heat cell: #1 = HEX colour on the diverging scale terracotta (EBC2B8) - neutral (F5F3EF) - teal (A3C3C7),
+% centred on 80% and symmetric in |coverage - 80| (computed from the unrounded means by the table script)
+\newcommand{\covcell}[2]{\cellcolor[HTML]{#1}#2}

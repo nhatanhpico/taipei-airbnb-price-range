@@ -1,29 +1,28 @@
 % Owner: P2
 % About: 0.4 page
-% Numbers: final_results.md (price bands, returning listings), three_snapshot_quality.csv
+% Numbers: EVAL_coverage_ci_by_subgroup.csv (price bands, new hosts, Datong falls back to the
+%   overall correction in every backtest split: Mondrian-district coverage equals CQR coverage).
 % Pantheon360 has no Limitations section; we keep a short one because the course outline asks for it.
 
 \section{Limitations}
 \label{sec:limitations}
 
-\paragraph{Quotes, not transactions.}
-The most important limitation is that the predicted prices are asking prices, not what guests actually paid.
-This has to be taken into account when interpreting the ranges.
+\paragraph{Asking prices.}
+The most important limitation is that our labels are asking prices, not what guests actually paid, and the ranges have to be read that way.
 
 \paragraph{Narrow scope and small samples.}
 Our data covers three quarterly snapshots, weekday stays, three districts in central Taipei and entire homes only.
-We chose this scope on purpose, so as not to mix different dates, districts and types of accommodation, but it leaves too few listings for confident estimates in some groups: Zhongzheng has only 11--14 calibration listings in the backtests.
+We chose this scope on purpose, so as not to mix dates, districts and types of accommodation, but it leaves too few listings for confident estimates in some groups, such as Datong in the backtests (\cref{sec:exp-ablation}).
 
 \paragraph{No hyperparameter tuning.}
-Every model uses one fixed configuration (\cref{sec:exp-setup}).
-Our goal was coverage, and the coverage guarantee of conformal calibration holds for any base model under exchangeability, so tuning would mainly give narrower ranges.
-This is a possible improvement.
+Every LightGBM model uses one fixed configuration (\cref{sec:exp-setup}).
+Our goal was coverage, and the guarantee of conformal calibration holds for any base model under exchangeability, so tuning is a possible improvement that could give narrower ranges.
 
 \paragraph{Hard-coded calendar and local checksums.}
 The holidays come from a hard-coded 2026 calendar, so the pipeline does not carry over to other years without editing it.
-The SHA-256 checksums were generated locally rather than provided with the dataset, so they only prove that the files did not change after download.
+The SHA-256 checksums were generated locally, not provided with the dataset, so they let anyone verify that the files have not changed since download.
 
 \paragraph{Coverage gaps.}
-Cheap listings are under-covered (63--72\%), so 80\% is an average, not a guarantee within each price band.
-Listings of new hosts are under-covered as well: 76.5\% in Mar$\to$Jun, against 85.0\% for listings already in the training snapshot.
-This is likely caused by the data changing between quarters.
+Cheap listings are under-covered in every setting and expensive ones in two of the three (\cref{tab:price-band}), so 80\% is an average, not a guarantee within each price band.
+In Mar$\to$Jun, listings of new hosts also have lower coverage than returning listings, at 76.5\% against 85.0\% (\cref{tab:subgroups}).
+Part of this gap may exist because the model has already seen the returning listings (\cref{sec:exp-groups}).

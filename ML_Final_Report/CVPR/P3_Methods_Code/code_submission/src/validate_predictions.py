@@ -1,4 +1,4 @@
-# Member 3 Validation：用 Predictions File 重算 seed 42 的 Coverage、Width、Interval Score，再和 price_intervals.py 的 Metrics File 比對
+# Validation：用 Predictions File 重算 seed 42 的 Coverage、Width、Interval Score，再和 price_intervals.py 的 Metrics File 比對
 # 用法：uv run python src/validate_predictions.py --train 2026-06-30 --test 2026-09-28 --predictions data/processed/jun_sep_predictions.csv --metrics reports/metrics/jun_sep.csv
 import argparse
 import contextlib

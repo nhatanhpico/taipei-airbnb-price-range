@@ -24,7 +24,7 @@ dev = [
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["notebooks"]
+extend-exclude = ["notebooks", "paper_figures"]
 
 [tool.ruff.lint]
 # E、W：PEP 8，F：Pyflakes，I：Import 排序，B：Bugbear；註解常常超過 120 字，所以不檢查 E501

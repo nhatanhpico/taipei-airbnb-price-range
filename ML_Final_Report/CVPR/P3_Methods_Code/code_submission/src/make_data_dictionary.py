@@ -13,9 +13,9 @@ Roles
   label        source of the target (price per night, TWD)
   leak         derived from the price: never a feature
   scope_filter defines which rows are in scope; not a feature
-  feature      planned feature (revised proposal, section 4)
-  optional     usable, but not in the plan: decide as a team
-  unused_text  free text / URL / image: not used in the revised plan
+  feature      used by the models in src/price_intervals.py
+  optional     usable, but not used
+  unused_text  free text / URL / image: not used
   drop         redundant or administrative
   empty        0% filled in this snapshot
 Scope for pct_filled_scope: room_type == "Entire home/apt" in Wanhua, Zhongzheng or Datong.
@@ -40,7 +40,7 @@ listings.csv.gz|source|str|drop|"previous scrape" when the record was carried ov
 listings.csv.gz|name|str|unused_text|Listing title (mixed Chinese and English).
 listings.csv.gz|description|str|unused_text|Listing description text.
 listings.csv.gz|neighborhood_overview|str|empty|Empty in this snapshot.
-listings.csv.gz|picture_url|url|unused_text|Cover photo URL (images are not in the revised plan).
+listings.csv.gz|picture_url|url|unused_text|Cover photo URL (images are not used).
 listings.csv.gz|host_id|int|group_key|Host ID. Use for host-held-out splits (many listings per host).
 listings.csv.gz|host_url|url|drop|Host page URL.
 listings.csv.gz|host_profile_id|int|drop|Second host identifier (new in this schema). Maps 1:1 to host_id here (1,378 hosts), so redundant.
@@ -75,7 +75,7 @@ listings.csv.gz|room_type|str|scope_filter|Keep only "Entire home/apt".
 listings.csv.gz|accommodates|int|feature|Guest capacity. Also the grouping key of baseline B0.
 listings.csv.gz|bathrooms|float|empty|Empty in this snapshot. Parse bathrooms_text instead.
 listings.csv.gz|bathrooms_text|str|feature|e.g. "1 bath", "1.5 shared baths". Parse to a count plus a shared flag.
-listings.csv.gz|bedrooms|int|feature|Bedroom count. 0 = studio in this snapshot. Plan: blank -> studio (0).
+listings.csv.gz|bedrooms|int|feature|Bedroom count. 0 = studio in this snapshot. Blank -> studio (0).
 listings.csv.gz|beds|int|feature|Number of beds.
 listings.csv.gz|amenities|json|feature|JSON list of amenity names. Multi-hot encode the 60 most frequent (chosen on training data only).
 listings.csv.gz|price|str|leak|Quoted nightly price as text, e.g. "$1,181.69". Equals price_quote_price_per_night wherever both exist.
@@ -103,10 +103,10 @@ listings.csv.gz|number_of_reviews|int|feature|Total reviews.
 listings.csv.gz|number_of_reviews_ltm|int|feature|Reviews in the last 12 months.
 listings.csv.gz|number_of_reviews_l30d|int|feature|Reviews in the last 30 days.
 listings.csv.gz|availability_eoy|int|optional|Open days until the end of the year.
-listings.csv.gz|number_of_reviews_ly|int|feature|Reviews in the previous calendar year.
+listings.csv.gz|number_of_reviews_ly|int|optional|Reviews in the previous calendar year.
 listings.csv.gz|estimated_occupancy_l365d|int|optional|Inside Airbnb's estimate of booked nights in the last 365 days (derived from reviews).
 listings.csv.gz|estimated_revenue_l365d|float|leak|Estimated occupancy x price. Contains the label.
-listings.csv.gz|first_review|date|feature|Date of first review. Blank = no reviews (cold start).
+listings.csv.gz|first_review|date|optional|Date of first review. Blank = no reviews (cold start).
 listings.csv.gz|last_review|date|feature|Date of latest review. Convert to days since last_scraped (recency).
 listings.csv.gz|review_scores_rating|float|feature|Overall rating (0-5). Blank when no reviews: add a missing indicator.
 listings.csv.gz|review_scores_accuracy|float|feature|Accuracy sub-score.

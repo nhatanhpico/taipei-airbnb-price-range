@@ -1,9 +1,9 @@
 % Owner: P2
 % First part of the Method section. main.tex prints \section{Method}; P3's opening paragraph
 % comes first, then these subsections, then P3's model subsections.
-% About: 1.2 pages, including tables and the figure.
 % Numbers: three_snapshot_filter_counts.csv, three_snapshot_quality.csv,
-%          three_snapshot_overlap.csv, final_results.md; figure: figures/P2_price_and_hosts.py
+%          three_snapshot_overlap.csv, data_dictionary.csv, tests/test_leakage.py,
+%          reports/metrics/*.csv (3,920 metric rows); figure: figures/P2_price_and_hosts.pdf, drawn in TikZ (make_fig3.py; counts recovered from the output of P2_price_and_hosts.py)
 % Labels others may cite: sec:problem, sec:data, sec:challenges, sec:requirements,
 %   tab:funnel, tab:requirements, fig:data.
 
@@ -13,90 +13,113 @@
 \providecommand{\capr}{\textsc{CapRange}\xspace}
 \providecommand{\qrl}{\textsc{QR-LightGBM}\xspace}
 
-\subsection{Problem Formulation}
+\subsection{Problem formulation}
 \label{sec:problem}
 
-Each listing is described by its features $x$ and has a quoted nightly price $p$ in TWD for one proposed stay; the model works with the log price $y=\log p$.
-Our model does not predict $p$ itself but a price range $[L(x), U(x)]$.
+Each listing is described by its features $x$ and has a quoted nightly price $p$ in TWD for one proposed stay. The task is supervised regression on tabular data, with a range as the output. The model works with the log price $y=\log p$ and predicts a price range $[L(x), U(x)]$.
 The goal is that about $1-\alpha=80\%$ of the quoted prices fall inside their predicted ranges, with ranges as narrow as possible.
 
-\subsection{Data and Study Scope}
+\subsection{Data and study scope}
 \label{sec:data}
 
 \paragraph{Data source.}
 The data comes from Inside Airbnb Taipei, with snapshots taken on 2026-03-31, 2026-06-30 and 2026-09-28, licensed under CC BY 4.0.
-The raw files have 4,049 / 6,419 / 6,367 listings and 90 columns each.
+The raw files have 4,049, 6,419 and 6,367 listings and 90 columns each.
 
 \paragraph{Scope.}
-We only used listings of entire homes and apartments, which make up 78\% of listings in March and 71\% in June and September.
-Including the rest would skew the results, as these are different products with different price drivers.
-We limited the scope to three central districts of Taipei (Wanhua, Zhongzheng and Datong) and to stays of 1--3 nights from Monday to Friday night, with check-in 0--30 days after the scrape.
-Stays that include an official 2026 holiday night are excluded.
-This left us with 742 / 1,033 / 1,306 eligible listings in March, June and September respectively (\cref{tab:funnel}).
+We limited the scope with six filters, applied in order. The first keeps (i)~entire homes and apartments, which make up 78\% of listings in March and 71\% in June and September. Including the rest would skew the results, as these are different products with different price drivers. The next four keep (ii)~the three central districts Wanhua, Zhongzheng and Datong, (iii)~stays of 1--3 nights with a valid quote, (iv)~check-in 0--30 days after the scrape and (v)~nights from Monday to Friday, and the last drops (vi)~official 2026 holiday nights.
+This left us with 742, 1,033 and 1,306 eligible listings in March, June and September (\cref{tab:funnel}).
 
 \begin{table}[t]
   \centering
+  \caption{\textbf{One scope defines comparable listings in every snapshot.} Listings remaining after each filter. Bold counts are the eligible listings used in all experiments.}
+  \label{tab:funnel}
   \footnotesize
-  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\columnwidth}{X *{3}{>{\centering\arraybackslash}p{1.05cm}}}
     \toprule
-    \textbf{Stage} & \textbf{March} & \textbf{June} & \textbf{September} \\
+    & \multicolumn{3}{c}{\textbf{Listings per snapshot (2026)}} \\
+    \cmidrule{2-4}
+    Filter & Mar & Jun & Sep \\
     \midrule
     Raw listings & 4,049 & 6,419 & 6,367 \\
-    Entire home & 3,171 & 4,558 & 4,525 \\
-    Three districts & 1,788 & 2,235 & 2,260 \\
-    Valid quote & 1,783 & 2,167 & 2,186 \\
-    1--3 nights & 1,584 & 1,705 & 1,757 \\
-    Check-in 0--30 days & 1,460 & 1,583 & 1,598 \\
-    Monday--Friday nights & 1,039 & 1,033 & 1,322 \\
     \midrule
-    \textbf{No official holiday} & \textbf{742} & \textbf{1,033} & \textbf{1,306} \\
+    \grouprow{4}{Scope filters, applied top to bottom}
+    \quad Entire home or apartment        & 3,171 & 4,558 & 4,525 \\
+    \quad Wanhua, Zhongzheng, Datong      & 1,788 & 2,235 & 2,260 \\
+    \quad Valid quote of 1 to 3 nights    & 1,584 & 1,705 & 1,757 \\
+    \quad Check-in within 30 days         & 1,460 & 1,583 & 1,598 \\
+    \quad Monday to Friday nights         & 1,039 & 1,033 & 1,322 \\
+    \rowcolor{datarow}\quad Outside 2026 holidays           & \textbf{742} & \textbf{1,033} & \textbf{1,306} \\
+    \midrule
+    \grouprow{4}{Eligible set}
+    \quad Hosts of eligible listings      & 247 & 272 & 317 \\
     \bottomrule
-  \end{tabular*}
-  \caption{\textbf{Scope funnel for the three snapshots.} Listings remaining after each filter, applied in order. The last row gives the eligible listings used in all experiments.}
-  \label{tab:funnel}
+  \end{tabularx}
 \end{table}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{P2_price_and_hosts}
-  \caption{\textbf{Prices are heavy-tailed and listings cluster by host.} All 1,306 eligible September listings, before trimming. (a)~Quoted nightly price on a log scale. (b)~Listings grouped by how many eligible listings their host has: 90\% belong to a host with at least two.}
+  \caption{\textbf{Prices are heavy-tailed and listings cluster by host.} All 1,306 eligible September listings, before trimming. (a)~Quoted nightly price on a log scale. (b)~Share of listings by how many eligible listings their host has, with 90\% belonging to a host with at least two.}
   \label{fig:data}
 \end{figure}
 
-\subsection{Data Challenges}
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Seven requirements guide the design of \ours.} Each requirement follows from the goal or from a challenge in \cref{sec:challenges}, with how the pipeline meets it and how we check it.}
+  \label{tab:requirements}
+  \footnotesize
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.1}
+  % m-columns centre every cell vertically; \rowrule is a light rule between requirements.
+  \renewcommand{\tabularxcolumn}[1]{m{#1}}
+  \newcommand{\rowrule}{\arrayrulecolor{black!18}\midrule[0.3pt]\arrayrulecolor{black}}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}m{0.205\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}m{0.315\textwidth}}
+    \toprule
+    \rowcolor{secbg}\secbar{Requirement} & \secbar{How we meet it} & \secbar{How we verify it} \\
+    \midrule
+    \textbf{\textcolor{secfg}{R1}}~Coverage close to 80\% & Conformal calibration on top of the LightGBM P10 and P90 models (\qrl). & Test coverage with a 95\% bootstrap interval over test hosts and the 20 host splits. \\
+    \rowrule
+    \textbf{\textcolor{secfg}{R2}}~Narrow ranges & Quantile models instead of one range per guest capacity as in \capr. Calibration adds one learned correction. & Mean width and interval score against \capr and \qrl. \\
+    \rowrule
+    \textbf{\textcolor{secfg}{R3}}~Host-disjoint splits & Split by host ID, so the fitting, calibration and Sep pilot test sets share no host. & Host overlap between these sets is zero. \\
+    \rowrule
+    \textbf{\textcolor{secfg}{R4}}~No leakage & Feature allow-list without price, revenue or quote columns. Trimming and encodings are learned on the fitting set only, and training uses no later snapshot. & Automated tests check the allow-list and both feature sets. \\
+    \rowrule
+    \textbf{\textcolor{secfg}{R5}}~Chronological validity & Train on March and test on June, and train on June and test on September. & Two backtests reported next to the Sep pilot. \\
+    \rowrule
+    \textbf{\textcolor{secfg}{R6}}~Subgroup reporting & Coverage per district and per price band. & Subgroup tables with 95\% intervals. \\
+    \rowrule
+    \textbf{\textcolor{secfg}{R7}}~Reproducibility & 20 fixed host splits with seeds 42 to 61, SHA-256 checksums of the raw files and scripts that regenerate every result. & Checksums match, and the refit reproduces all 3,920 saved metric rows. \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\subsection{Data challenges}
 \label{sec:challenges}
 
-Six properties of the data shape the requirements in \cref{sec:requirements}:
-\begin{itemize}
-  \item \textbf{Heavy-tailed prices.} The prices are highly skewed, with a median of about 2,570 TWD and a maximum of 109,053 TWD (\cref{fig:data}a). We handle this with the log price and trimming (\cref{sec:method-features}).
-  \item \textbf{Host clustering.} The 1,306 September listings belong to 317 hosts, about 4.1 listings per host (\cref{fig:data}b). A random split would cause leakage: the same host could end up in more than one split, \eg in both training and testing.
-  \item \textbf{Quotes, not transactions.} The label is a quote, so the model predicts asking prices, not transaction prices.
-  \item \textbf{Label-leaking columns.} The listing price text, the total price of the quote, the raw quote record and the estimated yearly revenue all contain the label, so they must never be features.
-  \item \textbf{Schema issues.} Studios are stored as a missing bedroom count, and some columns are empty.
-  \item \textbf{Returning entities.} March and June share 390 listings and 191 hosts, and June and September share 730 listings and 235 hosts. The backtests therefore partly test on listings the model has already seen.
-\end{itemize}
+Six properties of the data shape the requirements in \cref{sec:requirements}.
+
+\paragraph{Heavy-tailed prices.}
+The prices are highly skewed, with a September median of 2,568 TWD and a maximum of 109,053 TWD (\cref{fig:data}a). We handle this with the log price and trimming (\cref{sec:method-features}). The skew motivates R2 and R6.
+
+\paragraph{Host clustering.}
+The 1,306 September listings belong to 317 hosts, about 4.1 listings per host (\cref{fig:data}b). A random split would cause leakage, because the same host could end up in both the fitting and the calibration set (\cref{sec:method-features}), so we split by host (R3).
+
+\paragraph{Quotes, not transactions.}
+The label is a quote, so the model predicts asking prices (\cref{sec:limitations}).
+
+\paragraph{Label-leaking columns.}
+The listing price text, the total price of the quote, the raw quote record and the estimated yearly revenue all contain the label, so they must never be features (R4).
+
+\paragraph{Schema issues.}
+Studios have a missing bedroom count in June but zero bedrooms in March and September, and some columns are empty. \Cref{sec:method-features} handles both.
+
+\paragraph{Returning entities.}
+Among the eligible listings, March and June share 390 listings and 191 hosts, and June and September share 730 listings and 235 hosts. The backtests therefore partly test on listings the model has already seen (R5, \cref{tab:subgroups}).
 
 \subsection{Requirements}
 \label{sec:requirements}
 
-From the challenges in \cref{sec:challenges}, we derived the seven requirements in \cref{tab:requirements}.
-
-\begin{table*}[t]
-  \centering
-  \small
-  \begin{tabular}{@{}p{0.2\textwidth}p{0.42\textwidth}p{0.33\textwidth}@{}}
-    \toprule
-    \textbf{Requirement} & \textbf{How we meet it} & \textbf{How we verify it} \\
-    \midrule
-    R1 Coverage close to 80\% & Conformal calibration (\ours) on top of the LightGBM P10/P90 models (\qrl). & Test coverage with a 95\% bootstrap CI over test hosts and the 20 host splits. \\
-    R2 Narrow intervals & Quantile models instead of one range per guest capacity (\capr); calibration widens the ranges only as much as needed. & Mean width and interval score against \capr and \qrl. \\
-    R3 Host-disjoint splits & Split by host ID: fitting and calibration sets, and the Sep pilot test set, share no host. & Host overlap between these sets is zero. \\
-    R4 No leakage & Feature allow-list without price, revenue or quote columns; trimming and encodings learned on the fitting set only; no later-snapshot data in training. & Allow-list check; preprocessing code reviewed. \\
-    R5 Chronological validity & Train on March and test on June; train on June and test on September. & Two backtests reported next to the Sep pilot. \\
-    R6 Subgroup reporting & Coverage per district and per price band. & Subgroup table with CIs. \\
-    R7 Reproducibility & 20 fixed host splits (seeds 42--61), SHA-256 checksums of the raw files, one script that regenerates the results. & Checksums match; the refit reproduces all 3,920 saved metric rows. \\
-    \bottomrule
-  \end{tabular}
-  \caption{\textbf{Requirements.} Each requirement follows from a challenge in \cref{sec:challenges}, with how the pipeline meets it and how we check it.}
-  \label{tab:requirements}
-\end{table*}
+From our goal and the challenges in \cref{sec:challenges}, we derived the seven requirements in \cref{tab:requirements}.

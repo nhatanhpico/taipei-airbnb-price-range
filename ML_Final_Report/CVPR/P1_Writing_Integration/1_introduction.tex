@@ -1,36 +1,38 @@
 % Owner: P1
 % Method names are defined in preamble.tex.
 % Numbers: reports/figures/EVAL_02_model_comparison.md, EVAL_coverage_ci_by_subgroup.csv
-%          three_snapshot_quality.csv, three_snapshot_overlap.csv
+% Data numbers (median price, hosts, returning listings) live in sec:challenges (P2).
 
 \section{Introduction}
 \label{sec:intro}
 
-One of the first choices an Airbnb host makes is how to set a nightly price, and it's one of the hardest ones to nail.
-Hosts usually look for similar homes in the area but those homes are all different in size, amenities, and location and the prices are all over the place.
-A model that outputs a single number hides this variation.
-A range is more useful, it tells a host what prices are normal for a comparable home, and it is wide when the model is unsure.
+One of the first choices an Airbnb host makes is how to set a nightly price, and it is a difficult one to get right.
+Hosts usually look for similar homes in the area, but those homes differ in size, amenities and location, and their prices vary widely.
+Hedonic and machine-learning models can predict a price from such features~\cite{gibbs2018pricing,kalehbasti2021airbnb}, but a single number does not show this variation.
+A range is more useful because it tells the host what prices are normal for a comparable home, and it is wide when the model is uncertain.
 
 A price range is only useful if its stated coverage level is reliable.
-This study addresses the following task (\cref{fig:teaser}): given the features of a listing, predict lower and upper bounds that contain the quoted nightly price 80\% of the time, while keeping the range as narrow as possible.
-The analysis focuses on entire homes in the Wanhua, Zhongzheng, and Datong districts of Taipei, quoted for short weekday stays.
-The primary research question is whether ranges fitted on one quarterly snapshot continue to cover approximately 80\% of prices quoted in the next quarter, and for which listings they fail.
+In our task (\cref{fig:teaser}), a method takes the features of a listing and predicts lower and upper bounds that contain the quoted nightly price 80\% of the time, while keeping the range as narrow as possible.
+We work with entire homes in the Wanhua, Zhongzheng and Datong districts of Taipei, quoted for short weekday stays.
+Our data are quarterly snapshots, so the main question is whether ranges fitted on one snapshot still cover about 80\% of the prices quoted in the next quarter.
+We also ask how this coverage varies across listings.
 
-Three characteristics of the data complicate this task.
-First, prices exhibit a heavy-tailed distribution: in the September 2026 snapshot, the median price is approximately 2,570 TWD, while the maximum reaches 109,053 TWD.
-Second, listings are not independent; the 1,306 eligible September listings are managed by only 317 hosts, with many hosts offering multiple similar units, so a random split may assign near-duplicate listings to both sides.
-Third, the market evolves between quarters as new listings appear and old ones are removed, with 730 of the September listings already present in June.
-The coverage guarantee of standard conformal prediction relies on the assumption of exchangeable data~\cite{lei2018distribution,vovk2005algorithmic}, which is challenged by both repeated hosts and market changes.
-Therefore, whether the 80\% coverage level holds must be empirically evaluated.
+Three characteristics of the data complicate this task (\cref{sec:challenges}).
+Prices are heavy-tailed.
+Many hosts offer several similar units, and a random split can put near-duplicate listings on both sides.
+The market also changes between quarters, because new listings appear and old ones are removed.
+The coverage guarantee of standard conformal prediction assumes exchangeable data~\cite{lei2018distribution,vovk2005algorithmic}, and both repeated hosts and market changes call this into question.
+Whether the 80\% level holds therefore has to be measured.
 
-The analysis begins with a baseline, \capr, that reflects how hosts compare homes of the same capacity, followed by training LightGBM~\cite{ke2017lightgbm} to predict two price quantiles (\qrl).
-These quantiles are then calibrated using conformalized quantile regression (CQR)~\cite{romano2019conformalized} on hosts excluded from model fitting, which gives our method, \ours.
-The main contributions are as follows:
+We propose \ours, which trains LightGBM~\cite{ke2017lightgbm} to predict two price quantiles and then calibrates them with conformalized quantile regression (CQR)~\cite{romano2019conformalized}.
+The key design is a split by host.
+All calibration listings come from hosts left out of model fitting, because the correction should reflect the errors the model makes on hosts it has never seen (\cref{sec:method-conformal}).
+Our main contributions are as follows:
 \begin{itemize}
-    \item \textbf{A clearly scoped problem.} A single set of eligibility rules is defined for three quarterly snapshots, columns that could leak the price are removed, and hosts are kept disjoint between fitting and calibration.
-    \item \textbf{A calibrated pipeline.} Each step is compared, from \capr to \qrl to \ours, and \ours is also tested with a separate correction per district (\ours-District) or per predicted-price group (\ours-Price).
-    \item \textbf{A validation over time.} Two chronological backtests and a host-held-out pilot are conducted, each repeated over 20 host splits.
-    Coverage is reported by district and price level, with confidence intervals that account for the grouping of listings by host (\cref{sec:experiments}).
+    \item \textbf{A calibrated pipeline.} Each step is compared, from \capr to \qrl to \ours, and \ours is also tested with a separate correction per district or per predicted-price group.
+    \item \textbf{An evaluation one quarter ahead.} We run two chronological backtests and a pilot on held-out hosts, each repeated over 20 host splits.
+    Coverage is reported by district and price level, with confidence intervals that account for the grouping of listings by host.
 \end{itemize}
 
-In summary, calibration increases average coverage from 54--62\% to 79--86\%; however, inexpensive listings remain under-covered in all settings.
+Calibration increases average coverage from 54--62\% to 79--86\%, and \ours has a lower interval score than both baselines in every setting.
+The coverage of cheap listings is examined separately in \cref{sec:exp-groups}.

@@ -1,0 +1,199 @@
+﻿where,item,paper,reproduced,ok
+Table 1,raw 2026-03-31,4049,4049.0,True
+Table 1,raw 2026-06-30,6419,6419.0,True
+Table 1,raw 2026-09-28,6367,6367.0,True
+Table 1,entire_home 2026-03-31,3171,3171.0,True
+Table 1,entire_home 2026-06-30,4558,4558.0,True
+Table 1,entire_home 2026-09-28,4525,4525.0,True
+Table 1,three_districts 2026-03-31,1788,1788.0,True
+Table 1,three_districts 2026-06-30,2235,2235.0,True
+Table 1,three_districts 2026-09-28,2260,2260.0,True
+Table 1,one_to_three_nights 2026-03-31,1584,1584.0,True
+Table 1,one_to_three_nights 2026-06-30,1705,1705.0,True
+Table 1,one_to_three_nights 2026-09-28,1757,1757.0,True
+Table 1,checkin_0_to_30_days 2026-03-31,1460,1460.0,True
+Table 1,checkin_0_to_30_days 2026-06-30,1583,1583.0,True
+Table 1,checkin_0_to_30_days 2026-09-28,1598,1598.0,True
+Table 1,mon_to_fri_nights 2026-03-31,1039,1039.0,True
+Table 1,mon_to_fri_nights 2026-06-30,1033,1033.0,True
+Table 1,mon_to_fri_nights 2026-09-28,1322,1322.0,True
+Table 1,exclude_official_holidays 2026-03-31,742,742.0,True
+Table 1,exclude_official_holidays 2026-06-30,1033,1033.0,True
+Table 1,exclude_official_holidays 2026-09-28,1306,1306.0,True
+Sec. 3.2,"entire homes, share 2026-03-31 (%)",78,78.316,True
+Sec. 3.2,"entire homes, share 2026-06-30 (%)",71,71.008,True
+Sec. 3.2,"entire homes, share 2026-09-28 (%)",71,71.07,True
+Table 1,hosts 2026-03-31,247,247.0,True
+Sec. 3.2,columns 2026-03-31,90,90.0,True
+Table 1,hosts 2026-06-30,272,272.0,True
+Sec. 3.2,columns 2026-06-30,90,90.0,True
+Table 1,hosts 2026-09-28,317,317.0,True
+Sec. 3.2,columns 2026-09-28,90,90.0,True
+Sec. 3.3,shared listings 2026-03-31 / 2026-06-30,390,390.0,True
+Sec. 3.3,shared hosts 2026-03-31 / 2026-06-30,191,191.0,True
+Sec. 3.3,shared listings 2026-06-30 / 2026-09-28,730,730.0,True
+Sec. 3.3,shared hosts 2026-06-30 / 2026-09-28,235,235.0,True
+Sec. 3.3,September median price (TWD),2568,2567.75,True
+Sec. 3.3,September maximum price (TWD),109053,109053.0,True
+Sec. 3.3,listings per host,4.1,4.1199,True
+Fig. 3,listings of multi-listing hosts (%),90,89.969,True
+Fig. 3,"listings by host size (0.0, 1.0] (%)",10,10.031,True
+Fig. 3,"listings by host size (1.0, 2.0] (%)",6,6.279,True
+Fig. 3,"listings by host size (2.0, 5.0] (%)",22,21.975,True
+Fig. 3,"listings by host size (5.0, 10.0] (%)",24,23.507,True
+Fig. 3,"listings by host size (10.0, 20.0] (%)",22,21.975,True
+Fig. 3,"listings by host size (20.0, inf] (%)",16,16.233,True
+Sec. 3.3,"bedroom count of studios (missing, zero)","missing in June, zero in March and September","{'03': (0, 43), '06': (87, 0), '09': (4, 97)}",True
+Sec. 4.3,September listings without a rating (%),7,7.121,True
+Sec. 4.4,most expensive listing,"8 guests, Zhongzheng","8 guests, 中正區",True
+Table 3,"features, reviews=True",86,86.0,True
+Table 3,"features, reviews=False",73,73.0,True
+Table 4,CapRange mar_jun coverage (%),68.6,68.5673,True
+Table 4,CapRange mar_jun asterisk,True,True,True
+Table 4,CapRange mar_jun width_mean_twd,2.9,2.9161,True
+Table 4,CapRange mar_jun score_mean_twd,7.54,7.54214,True
+Table 4,CapRange jun_sep coverage (%),75.4,75.3522,True
+Table 4,CapRange jun_sep asterisk,True,True,True
+Table 4,CapRange jun_sep width_mean_twd,3.0,2.9739,True
+Table 4,CapRange jun_sep score_mean_twd,7.31,7.31391,True
+Table 4,CapRange pilot coverage (%),76.2,76.2315,True
+Table 4,CapRange pilot asterisk,False,False,True
+Table 4,CapRange pilot width_mean_twd,2.9,2.8577,True
+Table 4,CapRange pilot score_mean_twd,6.69,6.68899,True
+Table 4,QR-LightGBM mar_jun coverage (%),54.2,54.2256,True
+Table 4,QR-LightGBM mar_jun asterisk,True,True,True
+Table 4,QR-LightGBM mar_jun width_mean_twd,1.6,1.5987,True
+Table 4,QR-LightGBM mar_jun score_mean_twd,6.71,6.71268,True
+Table 4,QR-LightGBM jun_sep coverage (%),62.3,62.3277,True
+Table 4,QR-LightGBM jun_sep asterisk,True,True,True
+Table 4,QR-LightGBM jun_sep width_mean_twd,1.9,1.9241,True
+Table 4,QR-LightGBM jun_sep score_mean_twd,5.94,5.93827,True
+Table 4,QR-LightGBM pilot coverage (%),59.6,59.5533,True
+Table 4,QR-LightGBM pilot asterisk,True,True,True
+Table 4,QR-LightGBM pilot width_mean_twd,1.8,1.7806,True
+Table 4,QR-LightGBM pilot score_mean_twd,6.18,6.18202,True
+Table 4,CalRange mar_jun coverage (%),80.4,80.4017,True
+Table 4,CalRange mar_jun asterisk,False,False,True
+Table 4,CalRange mar_jun width_mean_twd,2.7,2.6837,True
+Table 4,CalRange mar_jun score_mean_twd,6.21,6.2133,True
+Table 4,CalRange jun_sep coverage (%),85.5,85.5283,True
+Table 4,CalRange jun_sep asterisk,True,True,True
+Table 4,CalRange jun_sep width_mean_twd,2.9,2.9463,True
+Table 4,CalRange jun_sep score_mean_twd,5.85,5.85378,True
+Table 4,CalRange pilot coverage (%),79.5,79.45,True
+Table 4,CalRange pilot asterisk,False,False,True
+Table 4,CalRange pilot width_mean_twd,2.6,2.5527,True
+Table 4,CalRange pilot score_mean_twd,5.85,5.84765,True
+Table 4,CalRange-District mar_jun coverage (%),80.3,80.3049,True
+Table 4,CalRange-District mar_jun asterisk,False,False,True
+Table 4,CalRange-District mar_jun width_mean_twd,2.7,2.6979,True
+Table 4,CalRange-District mar_jun score_mean_twd,6.24,6.23871,True
+Table 4,CalRange-District jun_sep coverage (%),84.4,84.3606,True
+Table 4,CalRange-District jun_sep asterisk,True,True,True
+Table 4,CalRange-District jun_sep width_mean_twd,3.0,2.9556,True
+Table 4,CalRange-District jun_sep score_mean_twd,5.88,5.88065,True
+Table 4,CalRange-District pilot coverage (%),80.0,80.0013,True
+Table 4,CalRange-District pilot asterisk,False,False,True
+Table 4,CalRange-District pilot width_mean_twd,2.6,2.5702,True
+Table 4,CalRange-District pilot score_mean_twd,5.85,5.84876,True
+Table 4,CalRange-Price mar_jun coverage (%),80.1,80.0726,True
+Table 4,CalRange-Price mar_jun asterisk,False,False,True
+Table 4,CalRange-Price mar_jun width_mean_twd,2.8,2.7779,True
+Table 4,CalRange-Price mar_jun score_mean_twd,6.28,6.27719,True
+Table 4,CalRange-Price jun_sep coverage (%),85.9,85.8959,True
+Table 4,CalRange-Price jun_sep asterisk,True,True,True
+Table 4,CalRange-Price jun_sep width_mean_twd,3.1,3.0712,True
+Table 4,CalRange-Price jun_sep score_mean_twd,5.93,5.9289,True
+Table 4,CalRange-Price pilot coverage (%),79.7,79.6666,True
+Table 4,CalRange-Price pilot asterisk,False,False,True
+Table 4,CalRange-Price pilot width_mean_twd,2.6,2.5876,True
+Table 4,CalRange-Price pilot score_mean_twd,5.89,5.89348,True
+Table 4,CalRange w/o reviews mar_jun coverage (%),79.6,79.6273,True
+Table 4,CalRange w/o reviews mar_jun asterisk,False,False,True
+Table 4,CalRange w/o reviews mar_jun width_mean_twd,2.6,2.587,True
+Table 4,CalRange w/o reviews mar_jun score_mean_twd,6.31,6.30749,True
+Table 4,CalRange w/o reviews jun_sep coverage (%),85.6,85.5896,True
+Table 4,CalRange w/o reviews jun_sep asterisk,True,True,True
+Table 4,CalRange w/o reviews jun_sep width_mean_twd,2.8,2.8147,True
+Table 4,CalRange w/o reviews jun_sep score_mean_twd,5.85,5.85065,True
+Table 4,CalRange w/o reviews pilot coverage (%),80.0,80.0406,True
+Table 4,CalRange w/o reviews pilot asterisk,False,False,True
+Table 4,CalRange w/o reviews pilot width_mean_twd,2.6,2.5798,True
+Table 4,CalRange w/o reviews pilot score_mean_twd,5.83,5.8251,True
+Table 5,CalRange lower band mar_jun (%),63.1,63.1468,True
+Table 5,CalRange lower band jun_sep (%),71.5,71.4881,True
+Table 5,CalRange lower band pilot (%),68.1,68.0958,True
+Table 5,CalRange middle band mar_jun (%),92.3,92.337,True
+Table 5,CalRange middle band jun_sep (%),94.0,93.9624,True
+Table 5,CalRange middle band pilot (%),91.7,91.6874,True
+Table 5,CalRange upper band mar_jun (%),73.7,73.7365,True
+Table 5,CalRange upper band jun_sep (%),83.5,83.479,True
+Table 5,CalRange upper band pilot (%),68.0,68.047,True
+Table 6,萬華區 mar_jun coverage (%),82.5,82.469,True
+Table 6,萬華區 mar_jun asterisk,False,False,True
+Table 6,萬華區 jun_sep coverage (%),85.1,85.1081,True
+Table 6,萬華區 jun_sep asterisk,True,True,True
+Table 6,萬華區 pilot coverage (%),80.0,80.0293,True
+Table 6,萬華區 pilot asterisk,False,False,True
+Table 6,中正區 mar_jun coverage (%),71.7,71.7488,True
+Table 6,中正區 mar_jun asterisk,False,False,True
+Table 6,中正區 jun_sep coverage (%),84.5,84.5455,True
+Table 6,中正區 jun_sep asterisk,False,False,True
+Table 6,中正區 pilot coverage (%),74.5,74.5002,True
+Table 6,中正區 pilot asterisk,False,False,True
+Table 6,大同區 mar_jun coverage (%),82.9,82.8571,True
+Table 6,大同區 mar_jun asterisk,False,False,True
+Table 6,大同區 jun_sep coverage (%),90.0,90.036,True
+Table 6,大同區 jun_sep asterisk,True,True,True
+Table 6,大同區 pilot coverage (%),84.3,84.2916,True
+Table 6,大同區 pilot asterisk,False,False,True
+Table 6,new host mar_jun coverage (%),76.5,76.5333,True
+Table 6,new host mar_jun asterisk,False,False,True
+Table 6,new host jun_sep coverage (%),83.5,83.5,True
+Table 6,new host jun_sep asterisk,False,False,True
+Table 6,new host pilot coverage (%),79.5,79.45,True
+Table 6,new host pilot asterisk,False,False,True
+Table 6,same host mar_jun coverage (%),78.0,77.9513,True
+Table 6,same host mar_jun asterisk,False,False,True
+Table 6,same host jun_sep coverage (%),85.4,85.4148,True
+Table 6,same host jun_sep asterisk,True,True,True
+Table 6,same listing mar_jun coverage (%),85.0,84.9872,True
+Table 6,same listing mar_jun asterisk,True,True,True
+Table 6,same listing jun_sep coverage (%),86.0,85.9589,True
+Table 6,same listing jun_sep asterisk,True,True,True
+Sec. 4.2,cheap listings: upper end of the 95% interval below 80%,< 80,77.6,True
+Sec. 4.2,middle band above 90%,> 90,91.7,True
+Sec. 4.2,expensive listings: upper end of the 95% interval,below 80 in two of three,"[np.float64(79.7), np.float64(87.9), np.float64(75.8)]",True
+Sec. 4.1,lowest single split mar_jun (%),72,72.314,True
+Sec. 4.1,highest single split mar_jun (%),87,87.318,True
+Sec. 4.1,lowest single split jun_sep (%),78,77.871,True
+Sec. 4.1,highest single split jun_sep (%),93,93.109,True
+Sec. 4.1,lowest single split pilot (%),63,63.345,True
+Sec. 4.1,highest single split pilot (%),94,94.276,True
+Sec. 4.2,test listings of known hosts mar_jun (%),85,85.479,True
+Sec. 4.2,test listings of new hosts mar_jun,150,150.0,True
+Sec. 4.2,test listings of known hosts jun_sep (%),90,90.046,True
+Sec. 4.2,test listings of new hosts jun_sep,130,130.0,True
+Sec. 4.3,CalRange-Price: largest change for cheap listings (points),2.3,2.328,True
+Sec. 4.3,w/o reviews: coverage change (points),< 1,0.77,True
+Sec. 4.3,w/o reviews: interval score change (TWD),< 100,94.2,True
+Sec. 4,calibration hosts mar_jun,50,50.0,True
+Sec. 4,calibration hosts jun_sep,55,55.0,True
+Sec. 4,calibration hosts pilot,51,51.0,True
+Sec. 4,pilot test listings per split,261,261.35,True
+Sec. 4.1,qrl_cov_fit: lowest setting (%),78,77.835,True
+Sec. 4.1,qrl_cov_fit: highest setting (%),81,80.683,True
+Sec. 4.1,qrl_cov_cal: lowest setting (%),55,55.229,True
+Sec. 4.1,qrl_cov_cal: highest setting (%),62,61.753,True
+Sec. 4.1,splits won against CapRange,20 in every setting,"[20, 20, 20]",True
+Sec. 4.1,splits won against QR-LightGBM,17 to 20,"[20, 17, 19]",True
+Sec. 4.3,Datong calibration listings in every backtest split,< 30,26,True
+Sec. 4.4,missed cheap listings whose range is too high,all,0,True
+Sec. 4.4,"missed cheap listings per split, Jun-Sep",99,98.8,True
+Sec. 4.4,"cheap listings per split, Jun-Sep",347,347.45,True
+Sec. 4.4,largest price: lower bound (hundred TWD),23,22.761,True
+Sec. 4.4,largest price: upper bound (thousand TWD),10,10.038,True
+Sec. 4.4,largest price: share of the interval score (%),13,13.065,True
+Sec. 4.4,order without it,CalRange < QR-LightGBM < CapRange,"[5094, 5169, 6527]",True
+Table 2,saved metric rows,3920,3920.0,True
+Sec. 4,trees and leaves,"100, 15","{'n_estimators': '100', 'num_leaves': '15'}",True
