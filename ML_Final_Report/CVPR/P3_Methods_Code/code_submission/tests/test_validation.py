@@ -1,4 +1,4 @@
-# 用 validate_predictions.py 檢查三個 Run，Predictions File 要先用 README §2 第 4 步產生，沒有的話就 Skip
+# 用 validate_predictions.py 檢查三個 Run，Predictions File 要先用 README 步驟 4產生，沒有的話就 Skip
 import contextlib
 import io
 from argparse import Namespace

@@ -3,7 +3,7 @@
 Standard library only, so it runs unchanged on a laptop or in Colab.
 
     python src/download_data.py 2026-09-28
-    python src/download_data.py 2026-09-28 --with-review-text   # also reviews.csv.gz (not needed by the plan)
+    python src/download_data.py 2026-09-28 --with-review-text   # also reviews.csv.gz (not used)
     python src/download_data.py 2026-09-28 --dest /some/other/raw --force
 
 Files keep the names used in this repo. The two "summary" files are renamed so they
@@ -33,7 +33,7 @@ FILES = {
     "neighbourhoods.csv": "visualisations/neighbourhoods.csv",
     "neighbourhoods.geojson": "visualisations/neighbourhoods.geojson",
 }
-OPTIONAL = {"reviews.csv.gz": "data/reviews.csv.gz"}  # review text; the revised plan does not use it
+OPTIONAL = {"reviews.csv.gz": "data/reviews.csv.gz"}  # review text, not used
 
 DEFAULT_DEST = Path(__file__).resolve().parents[1] / "data" / "raw"
 

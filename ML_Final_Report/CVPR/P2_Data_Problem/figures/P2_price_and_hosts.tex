@@ -1,0 +1,120 @@
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\definecolor{ink}{HTML}{323232}
+\definecolor{axis}{HTML}{7A828A}
+\definecolor{grid}{HTML}{E1E6E9}
+\definecolor{slate}{HTML}{596675}
+\definecolor{cal}{HTML}{E27924}
+\definecolor{calsoft}{HTML}{F2A352}
+\definecolor{qr}{HTML}{93979C}
+\definecolor{miss}{HTML}{BA5045}
+\definecolor{dens}{HTML}{C2874F}
+\definecolor{densfill}{HTML}{F6E6D5}
+\definecolor{h1}{HTML}{D4D6D8}
+\definecolor{h2}{HTML}{F3E2CD}
+\definecolor{h3}{HTML}{E8C6A0}
+\definecolor{h4}{HTML}{DAAD7D}
+\definecolor{h5}{HTML}{C58D5E}
+\definecolor{h6}{HTML}{A96F46}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize]
+\begin{scope}[yshift=2.800cm]
+\draw[grid, line width=0.40pt] (1.113,0) -- (1.113,1.300);
+\draw[grid, line width=0.40pt] (4.324,0) -- (4.324,1.300);
+\draw[grid, line width=0.40pt] (7.535,0) -- (7.535,1.300);
+\fill[h3] (0.1562,0) rectangle (0.3369,0.0063);
+\fill[h3] (0.3489,0) rectangle (0.5295,0.0063);
+\fill[h3] (0.5415,0) rectangle (0.7221,0.0125);
+\fill[h3] (0.7341,0) rectangle (0.9148,0.0188);
+\fill[h3] (0.9268,0) rectangle (1.1074,0.1440);
+\fill[h3] (1.1194,0) rectangle (1.3000,0.1252);
+\fill[h3] (1.3120,0) rectangle (1.4927,0.1940);
+\fill[h3] (1.5047,0) rectangle (1.6853,0.4381);
+\fill[h3] (1.6973,0) rectangle (1.8780,0.6322);
+\fill[h3] (1.8900,0) rectangle (2.0706,0.6697);
+\fill[h3] (2.0826,0) rectangle (2.2632,0.9577);
+\fill[h3] (2.2752,0) rectangle (2.4559,1.0077);
+\fill[h3] (2.4679,0) rectangle (2.6485,1.0140);
+\fill[h3] (2.6605,0) rectangle (2.8411,0.6510);
+\fill[h3] (2.8531,0) rectangle (3.0338,0.6322);
+\fill[h3] (3.0458,0) rectangle (3.2264,0.4131);
+\fill[h3] (3.2384,0) rectangle (3.4190,0.2629);
+\fill[h3] (3.4310,0) rectangle (3.6117,0.2379);
+\fill[h3] (3.6237,0) rectangle (3.8043,0.2566);
+\fill[h3] (3.8163,0) rectangle (3.9970,0.1690);
+\fill[h3] (4.0090,0) rectangle (4.1896,0.1189);
+\fill[h3] (4.2016,0) rectangle (4.3822,0.0501);
+\fill[h3] (4.3942,0) rectangle (4.5749,0.0313);
+\fill[h3] (4.5869,0) rectangle (4.7675,0.0438);
+\fill[h3] (4.7795,0) rectangle (4.9601,0.0313);
+\fill[h3] (5.5501,0) rectangle (5.7307,0.0250);
+\fill[h3] (5.7427,0) rectangle (5.9233,0.0063);
+\fill[h3] (6.7059,0) rectangle (6.8865,0.0063);
+\fill[h3] (7.2838,0) rectangle (7.4644,0.0063);
+\fill[h3] (7.4764,0) rectangle (7.6571,0.0063);
+\draw[slate, line width=0.5pt, -{Stealth[length=3pt,width=2.6pt]}] (7.655,0.620) -- (7.655,0.050);
+\node[anchor=south east, font=\scriptsize, inner sep=1.2pt] at (7.775,0.620) {Max 109,053};
+\draw[slate, line width=0.60pt, dash pattern=on 2.2pt off 1.6pt] (2.428,0) -- (2.428,1.300);
+\node[anchor=west, font=\scriptsize, inner sep=1.5pt] at (2.428,1.220) {Median 2,568};
+\draw[axis, line width=0.50pt] (0.000,0) -- (8.100,0);
+\draw[axis, line width=0.50pt] (1.113,0) -- (1.113,-0.060);
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (1.113,-0.060) {1,000};
+\draw[axis, line width=0.50pt] (4.324,0) -- (4.324,-0.060);
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (4.324,-0.060) {10,000};
+\draw[axis, line width=0.50pt] (7.535,0) -- (7.535,-0.060);
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (7.535,-0.060) {100,000};
+\draw[axis, line width=0.35pt] (0.147,0) -- (0.147,-0.035);
+\draw[axis, line width=0.35pt] (0.401,0) -- (0.401,-0.035);
+\draw[axis, line width=0.35pt] (0.616,0) -- (0.616,-0.035);
+\draw[axis, line width=0.35pt] (0.802,0) -- (0.802,-0.035);
+\draw[axis, line width=0.35pt] (0.966,0) -- (0.966,-0.035);
+\draw[axis, line width=0.35pt] (2.080,0) -- (2.080,-0.035);
+\draw[axis, line width=0.35pt] (2.645,0) -- (2.645,-0.035);
+\draw[axis, line width=0.35pt] (3.046,0) -- (3.046,-0.035);
+\draw[axis, line width=0.35pt] (3.358,0) -- (3.358,-0.035);
+\draw[axis, line width=0.35pt] (3.612,0) -- (3.612,-0.035);
+\draw[axis, line width=0.35pt] (3.827,0) -- (3.827,-0.035);
+\draw[axis, line width=0.35pt] (4.013,0) -- (4.013,-0.035);
+\draw[axis, line width=0.35pt] (4.177,0) -- (4.177,-0.035);
+\draw[axis, line width=0.35pt] (5.291,0) -- (5.291,-0.035);
+\draw[axis, line width=0.35pt] (5.856,0) -- (5.856,-0.035);
+\draw[axis, line width=0.35pt] (6.257,0) -- (6.257,-0.035);
+\draw[axis, line width=0.35pt] (6.568,0) -- (6.568,-0.035);
+\draw[axis, line width=0.35pt] (6.822,0) -- (6.822,-0.035);
+\draw[axis, line width=0.35pt] (7.037,0) -- (7.037,-0.035);
+\draw[axis, line width=0.35pt] (7.223,0) -- (7.223,-0.035);
+\draw[axis, line width=0.35pt] (7.388,0) -- (7.388,-0.035);
+\node[anchor=north, inner sep=0pt] at (4.050,-0.36) {Price (TWD per night, log scale)};
+\node[anchor=south west, inner sep=0pt, font=\footnotesize\bfseries] at (0.000,1.420) {(a) Nightly Price};
+\end{scope}
+\fill[h1] (0.0000,0.540) rectangle (0.8125,0.960);
+\node[font=\scriptsize, text=ink, inner sep=0pt] at (0.4062,0.750) {10\%};
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (0.4062,0.520) {1};
+\fill[h2] (0.8125,0.540) rectangle (1.3211,0.960);
+\node[font=\scriptsize, text=ink, inner sep=0pt] at (1.0668,0.750) {6\%};
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (1.0668,0.520) {2};
+\fill[h3] (1.3211,0.540) rectangle (3.1011,0.960);
+\node[font=\scriptsize, text=ink, inner sep=0pt] at (2.2111,0.750) {22\%};
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (2.2111,0.520) {3--5};
+\fill[h4] (3.1011,0.540) rectangle (5.0051,0.960);
+\node[font=\scriptsize, text=ink, inner sep=0pt] at (4.0531,0.750) {24\%};
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (4.0531,0.520) {6--10};
+\fill[h5] (5.0051,0.540) rectangle (6.7851,0.960);
+\node[font=\scriptsize, text=white, inner sep=0pt] at (5.8951,0.750) {22\%};
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (5.8951,0.520) {11--20};
+\fill[h6] (6.7851,0.540) rectangle (8.1000,0.960);
+\node[font=\scriptsize, text=white, inner sep=0pt] at (7.4426,0.750) {16\%};
+\node[anchor=north, font=\scriptsize, inner sep=1.5pt] at (7.4426,0.520) {${>}20$};
+\draw[white, line width=0.6pt] (0.8125,0.540) -- (0.8125,0.960);
+\draw[white, line width=0.6pt] (1.3211,0.540) -- (1.3211,0.960);
+\draw[white, line width=0.6pt] (3.1011,0.540) -- (3.1011,0.960);
+\draw[white, line width=0.6pt] (5.0051,0.540) -- (5.0051,0.960);
+\draw[white, line width=0.6pt] (6.7851,0.540) -- (6.7851,0.960);
+\node[anchor=north, inner sep=0pt] at (4.050,0.120) {Eligible listings of the same host};
+\draw[ink, line width=0.60pt, decorate, decoration={brace, amplitude=3pt}] (0.8325,1.060) -- (8.0800,1.060);
+\node[anchor=south, font=\scriptsize, inner sep=1.5pt] at (4.4562,1.180) {90\% of eligible listings belong to multi-listing hosts};
+\node[anchor=south west, inner sep=0pt, font=\footnotesize\bfseries] at (0.000,1.720) {(b) Listings by Host Size};
+\end{tikzpicture}
+\end{document}

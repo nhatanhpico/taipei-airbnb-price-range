@@ -1,0 +1,114 @@
+\documentclass[tikz,border={1pt 1pt 1pt 0pt}]{standalone}% no border above, so the top rule is the top edge (like a booktabs table)
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{222222}
+\definecolor{hdr}{HTML}{F5F5F5}
+\definecolor{band}{HTML}{27674B}
+\definecolor{qr}{HTML}{93979C}% interval colour
+\definecolor{qrdot}{HTML}{5F6368}% darker solid dot for QR-LightGBM
+\definecolor{cal}{HTML}{E27924}
+\definecolor{hit}{HTML}{2F7480}% dark teal: reaches the target (teal = at or above 80% in Tables 4 and 6)
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize, text=ink]
+\draw[ink, line width=0.8pt] (0,0.750) -- (8.280,0.750);
+\draw[ink, line width=0.45pt] (0,0.090) -- (8.280,0.090);
+\draw[ink, line width=0.8pt] (0,-3.285) -- (8.280,-3.285);
+\draw[ink, line width=0.35pt] (2.120,-3.285) -- (2.120,0.750);
+\draw[ink, line width=0.35pt] (6.620,-3.285) -- (6.620,0.750);
+\node[font=\footnotesize\bfseries, inner sep=0pt] at (0.390,0.420) {Band};
+\node[font=\footnotesize\bfseries, inner sep=0pt] at (1.450,0.420) {Setting};
+\node[font=\footnotesize, inner sep=0pt, align=center] at (7.450,0.390) {\textsc{\textbf{CalRange}}\\[0.5pt]Cov.\ (\%)};
+\node[font=\fontsize{6}{7}\selectfont\bfseries, inner sep=0pt] at (5.415,0.550) {T\kern0.09em A\kern0.09em R\kern0.09em G\kern0.09em E\kern0.09em T};
+\node[font=\small\bfseries, inner sep=0pt] at (5.415,0.310) {80\%};
+\draw[ink, line width=0.5pt, dash pattern=on 2.2pt off 1.6pt] (5.415,-3.285) -- (5.415,0.090);
+\node[font=\footnotesize\bfseries, text=band, inner sep=0pt] at (0.390,-0.473) {\$};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-0.232) {Mar$\to$Jun};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-0.547) {Jun$\to$Sep};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-0.862) {Sep pilot};
+\draw[ink, line width=0.3pt] (0,-1.035) -- (8.280,-1.035);
+\node[font=\footnotesize\bfseries, text=band, inner sep=0pt] at (0.390,-1.598) {\$\$};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-1.357) {Mar$\to$Jun};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-1.673) {Jun$\to$Sep};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-1.988) {Sep pilot};
+\draw[ink, line width=0.3pt] (0,-2.160) -- (8.280,-2.160);
+\node[font=\footnotesize\bfseries, text=band, inner sep=0pt] at (0.390,-2.723) {\$\$\$};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-2.483) {Mar$\to$Jun};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-2.798) {Jun$\to$Sep};
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (1.450,-3.113) {Sep pilot};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (2.427,-0.158) -- (3.255,-0.158);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (3.947,-0.158) -- (5.108,-0.158);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (2.902,-0.158) -- (4.439,-0.158);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (2.827,-0.158) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (4.534,-0.158) circle (1.85pt);
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (7.450,-0.232) {63.1};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (2.891,-0.473) -- (3.510,-0.473);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (4.612,-0.473) -- (5.289,-0.473);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (3.278,-0.473) -- (4.875,-0.473);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (3.203,-0.473) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (4.970,-0.473) circle (1.85pt);
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (7.450,-0.547) {71.5};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (2.975,-0.787) -- (3.843,-0.787);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (4.353,-0.787) -- (5.250,-0.787);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (3.487,-0.787) -- (4.698,-0.787);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (3.412,-0.787) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (4.793,-0.787) circle (1.85pt);
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (7.450,-0.862) {68.1};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (4.495,-1.282) -- (5.003,-1.282);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (5.907,-1.282) -- (6.193,-1.282);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (4.828,-1.282) -- (5.965,-1.282);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (4.753,-1.282) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (6.060,-1.282) circle (1.85pt);
+\node[font=\footnotesize\bfseries, text=hit, inner sep=0pt, anchor=base] at (7.450,-1.357) {92.3};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (4.924,-1.598) -- (5.308,-1.598);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (6.030,-1.598) -- (6.245,-1.598);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (5.192,-1.598) -- (6.050,-1.598);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (5.117,-1.598) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (6.145,-1.598) circle (1.85pt);
+\node[font=\footnotesize\bfseries, text=hit, inner sep=0pt, anchor=base] at (7.450,-1.673) {94.0};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (4.770,-1.913) -- (5.316,-1.913);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (5.848,-1.913) -- (6.175,-1.913);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (5.119,-1.913) -- (5.931,-1.913);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (5.044,-1.913) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (6.026,-1.913) circle (1.85pt);
+\node[font=\footnotesize\bfseries, text=hit, inner sep=0pt, anchor=base] at (7.450,-1.988) {91.7};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (3.633,-2.408) -- (4.345,-2.408);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (4.749,-2.408) -- (5.399,-2.408);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (4.066,-2.408) -- (4.993,-2.408);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (3.991,-2.408) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (5.088,-2.408) circle (1.85pt);
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (7.450,-2.483) {73.7};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (4.348,-2.723) -- (4.908,-2.723);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (5.333,-2.723) -- (5.827,-2.723);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (4.700,-2.723) -- (5.502,-2.723);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (4.625,-2.723) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (5.597,-2.723) circle (1.85pt);
+\node[font=\footnotesize\bfseries, text=hit, inner sep=0pt, anchor=base] at (7.450,-2.798) {83.5};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (3.563,-3.038) -- (4.348,-3.038);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (4.389,-3.038) -- (5.198,-3.038);
+\draw[ink, line width=0.45pt, -{Stealth[length=2.6pt,width=2.3pt]}] (4.021,-3.038) -- (4.695,-3.038);
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (3.946,-3.038) circle (1.85pt);
+\filldraw[draw=white, fill=cal, line width=0.3pt] (4.790,-3.038) circle (1.85pt);
+\node[font=\footnotesize, inner sep=0pt, anchor=base] at (7.450,-3.113) {68.0};
+\draw[ink, line width=0.4pt] (2.280,-3.285) -- (2.280,-3.345);
+\node[anchor=north, font=\footnotesize, inner sep=1.5pt] at (2.280,-3.345) {20};
+\draw[ink, line width=0.4pt] (3.325,-3.285) -- (3.325,-3.345);
+\node[anchor=north, font=\footnotesize, inner sep=1.5pt] at (3.325,-3.345) {40};
+\draw[ink, line width=0.4pt] (4.370,-3.285) -- (4.370,-3.345);
+\node[anchor=north, font=\footnotesize, inner sep=1.5pt] at (4.370,-3.345) {60};
+\draw[ink, line width=0.4pt] (5.415,-3.285) -- (5.415,-3.345);
+\node[anchor=north, font=\footnotesize\bfseries, inner sep=1.5pt] at (5.415,-3.345) {80};
+\draw[ink, line width=0.4pt] (6.460,-3.285) -- (6.460,-3.345);
+\node[anchor=north, font=\footnotesize, inner sep=1.5pt] at (6.460,-3.345) {100};
+\node[inner sep=0pt, font=\footnotesize] at (4.370,-3.965) {Coverage of test prices (\%)};
+\begin{scope}[font=\footnotesize]
+\filldraw[draw=white, fill=qrdot, line width=0.3pt] (0.805,-4.445) circle (1.85pt);
+\node[anchor=west, inner sep=0pt] at (0.925,-4.445) {\textsc{QR-LightGBM}};
+\filldraw[draw=white, fill=cal, line width=0.3pt] (3.425,-4.445) circle (1.85pt);
+\node[anchor=west, inner sep=0pt] at (3.545,-4.445) {\textsc{CalRange}};
+\draw[qr, opacity=0.38, line width=1.9pt, line cap=round] (5.425,-4.445) -- (5.645,-4.445);
+\draw[cal, opacity=0.38, line width=1.9pt, line cap=round] (5.745,-4.445) -- (5.965,-4.445);
+\node[anchor=west, inner sep=0pt] at (6.065,-4.445) {95\% interval};
+\end{scope}
+\end{tikzpicture}
+\end{document}

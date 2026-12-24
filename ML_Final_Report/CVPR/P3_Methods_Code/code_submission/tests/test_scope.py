@@ -1,4 +1,4 @@
-# Scope Filter 的筆數要和 Member 1 公布的 three_snapshot_filter_counts.csv 一致
+# Scope Filter 的筆數要和 reports/three_snapshot_filter_counts.csv 一致
 import pandas as pd
 import pytest
 

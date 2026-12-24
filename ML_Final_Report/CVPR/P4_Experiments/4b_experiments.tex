@@ -3,103 +3,125 @@
 % main.tex prints \section{Experiments}.
 % Numbers: reports/figures/EVAL_02_model_comparison.csv and EVAL_coverage_ci_by_subgroup.csv (20 host splits).
 % Failure-case numbers: figures/P4_failure_cases.py writes figures/P4_failure_cases.csv.
-% Figure: figures/P4_price_band.py.
+% Figure: figures/P4_price_band.pdf, drawn in TikZ (make_fig4.py, data from EVAL_coverage_ci_by_subgroup.csv).
 % Labels others may cite: sec:exp-main, sec:exp-groups, sec:exp-ablation, sec:exp-failures,
-%   tab:main-results, tab:subgroups, fig:price-band.
-
-\begin{table*}[t]
-  \centering
-  \small
-  \setlength{\tabcolsep}{4.2pt}
-  \begin{tabular}{@{}lccccccccc@{}}
-    \toprule
-    & \multicolumn{3}{c}{\textbf{Mar$\to$Jun}} & \multicolumn{3}{c}{\textbf{Jun$\to$Sep}} & \multicolumn{3}{c}{\textbf{Sep pilot}} \\
-    \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(l){8-10}
-    \textbf{Method} & Coverage & Width $\downarrow$ & IS $\downarrow$ & Coverage & Width $\downarrow$ & IS $\downarrow$ & Coverage & Width $\downarrow$ & IS $\downarrow$ \\
-    \midrule
-    \capr & 68.6 {\scriptsize [63.7, 73.2]} & 2,916 & 7,542 & 75.4 {\scriptsize [71.7, 78.9]} & 2,974 & 7,314 & 76.2 {\scriptsize [71.7, 80.0]} & 2,858 & 6,689 \\
-    \qrl & 54.2 {\scriptsize [49.9, 58.4]} & 1,599 & 6,713 & 62.3 {\scriptsize [58.6, 66.1]} & 1,924 & 5,938 & 59.6 {\scriptsize [54.8, 64.4]} & 1,781 & 6,182 \\
-    \midrule
-    \ours & 80.4 {\scriptsize [75.6, 84.7]} & 2,684 & \textbf{6,213} & 85.5 {\scriptsize [82.2, 88.7]} & 2,946 & 5,854 & 79.5 {\scriptsize [74.7, 83.5]} & 2,553 & 5,848 \\
-    \ours-District & 80.3 {\scriptsize [75.2, 84.9]} & 2,698 & 6,239 & 84.4 {\scriptsize [80.8, 87.7]} & 2,956 & 5,881 & 80.0 {\scriptsize [75.2, 84.4]} & 2,570 & 5,849 \\
-    \ours-Price & 80.1 {\scriptsize [75.3, 84.2]} & 2,778 & 6,277 & 85.9 {\scriptsize [82.9, 88.7]} & 3,071 & 5,929 & 79.7 {\scriptsize [75.1, 83.6]} & 2,588 & 5,893 \\
-    \ours{} w/o reviews & 79.6 {\scriptsize [74.9, 83.9]} & 2,587 & 6,307 & 85.6 {\scriptsize [82.4, 88.4]} & 2,815 & \textbf{5,851} & 80.0 {\scriptsize [75.4, 84.1]} & 2,580 & \textbf{5,825} \\
-    \bottomrule
-  \end{tabular}
-  \caption{\textbf{Main results.} Mean over 20 host splits. Coverage is in \% with its 95\% confidence interval, and the target is 80\%. Width and interval score (IS) are in TWD. The lowest IS of each setting is in bold. \qrl has the narrowest ranges only because it misses many prices.}
-  \label{tab:main-results}
-\end{table*}
-
-\subsection{Main Results}
-\label{sec:exp-main}
-
-\paragraph{Checking the pipeline.}
-Before we look at the results, we made sure that the pipeline is correct. We counted the scope filters again in a separate notebook and got the same 1,306 September listings. We also recomputed all the metrics of the first host split with a separate script, and they are the same as the saved ones. The fitting and calibration sets never share a host. In the pilot, the test hosts are new too.
-
-\paragraph{Effect of calibration.}
-\Cref{tab:main-results} shows the results of all methods. \qrl did not reach the target, it only covers 54.2\% to 62.3\% of the prices. This looks strange at first because it is trained to give an 80\% range. When we test it on its own fitting listings, the coverage is 78\% to 81\%, which is fine. On the calibration hosts it drops to 55\% to 62\%. So the model learned the fitting hosts too well, and its ranges are too narrow for hosts it has never seen.
-
-\ours fixes this problem and covers 80.4\%, 85.5\% and 79.5\% of the prices. In Mar$\to$Jun and the pilot the confidence interval includes 80\%. In Jun$\to$Sep it starts at 82.2\%, so the ranges there are a bit wider than they need to be.
-
-\ours also has a lower interval score than both baselines in all three settings. Compared to \capr, it is better by 841 to 1,460 TWD and it wins in all 20 host splits. The gain over \qrl is smaller. In Jun$\to$Sep it is only 84 TWD, and \ours wins in 17 of the 20 splits.
-
-\paragraph{Why we use 20 splits.}
-The result depends a lot on which hosts are used for calibration. In a single split, the coverage of \ours can be anywhere from 72\% to 87\% in Mar$\to$Jun, 78\% to 93\% in Jun$\to$Sep and 63\% to 94\% in the pilot. Because of this, we do not want to conclude anything from only one split.
-
-\subsection{Coverage by Group}
-\label{sec:exp-groups}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{P4_price_band.pdf}
-  \caption{\textbf{Coverage by price band.} The bands (cheapest quarter, middle half, most expensive quarter) are cut on the actual price. Bars are 95\% confidence intervals. \ours covers more than \qrl in every band, but the cheap listings stay below 80\%.}
-  \label{fig:price-band}
-\end{figure}
-
-\paragraph{Price.}
-An average of 80\% does not mean that every kind of listing gets 80\%. In \cref{fig:price-band}, \ours covers 91.7\% to 94.0\% of the mid-priced listings but only 63.1\% to 71.5\% of the cheap ones. For the cheap listings, the whole confidence interval is below 80\% in every setting. The expensive listings are less stable, from 68.0\% in the pilot to 83.5\% in Jun$\to$Sep. We need to be careful with this comparison, because the bands use the actual price and the model does not know it. Some difference between the bands is normal.
+%   tab:main-results, tab:subgroups, tab:price-band.
+% Tables: \sg prints the asterisk and \ns reserves its width, so every coverage cell has the same width
+%   and the decimals line up in centred columns.
 
 \begin{table}[t]
   \centering
-  \small
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{@{}lccc@{}}
+  \caption{\textbf{Calibration lifts coverage to the 80\% target and lowers the interval score.} Means over 20 host splits. Coverage (Cov.) is in \% and, outside the \ours row, shaded by its distance from 80\%, red below and teal above. An asterisk marks a 95\% interval that excludes 80\%. Width (W) and interval score (IS) are in thousands of TWD. Bold and underline mark the lowest and second-lowest IS.}
+  \label{tab:main-results}
+  \footnotesize
+  \setlength{\tabcolsep}{1.2pt}
+  % N: nine equal metric columns that share all width left by the method column, values centred. C (coverage) adds the asterisk's width inside the cell,
+  % so the shading covers it. S: a 3pt spacer between settings, so each setting's rule spans Cov. to IS.
+  % No @{} at the edges, so row shading ends exactly at the rules.
+  \newcolumntype{N}{>{\centering\arraybackslash}X}
+  \newcolumntype{C}{>{\centering\arraybackslash\hspace*{-1pt}}X<{\hphantom{$^\ast$}\hspace*{-1pt}}}
+  \newcolumntype{S}{@{}p{5pt}@{}}
+  \begin{tabularx}{\columnwidth}{l<{\hspace{5pt}} C N N S C N N S C N N}
     \toprule
-    \textbf{Group} & \textbf{Mar$\to$Jun} & \textbf{Jun$\to$Sep} & \textbf{Sep pilot} \\
+    & \multicolumn{3}{c}{\textbf{Mar$\to$Jun}} & & \multicolumn{3}{c}{\textbf{Jun$\to$Sep}} & & \multicolumn{3}{c}{\textbf{Sep pilot}} \\
+    \cmidrule{2-4} \cmidrule{6-8} \cmidrule{10-12}
+    Method & \multicolumn{1}{c}{Cov.} & \multicolumn{1}{c}{W} & \multicolumn{1}{c}{IS$\downarrow$} & & \multicolumn{1}{c}{Cov.} & \multicolumn{1}{c}{W} & \multicolumn{1}{c}{IS$\downarrow$} & & \multicolumn{1}{c}{Cov.} & \multicolumn{1}{c}{W} & \multicolumn{1}{c}{IS$\downarrow$} \\
     \midrule
-    Wanhua & 82.5 {\scriptsize (725)} & 85.1 {\scriptsize (925)} & 80.0 {\scriptsize (182)} \\
-    Zhongzheng & 71.7 {\scriptsize (203)} & 84.5 {\scriptsize (242)} & 74.5 {\scriptsize (52)} \\
-    Datong & 82.9 {\scriptsize (105)} & 90.0 {\scriptsize (139)} & 84.3 {\scriptsize (27)} \\
+    \grouprow{12}{Baselines}
+    \capr & \covcell{E39582}{68.6\sig} & 2.9 & 7.54 & & \covcell{EEC8BD}{75.4\sig} & 3.0 & 7.31 & & \covcell{EFD1C7}{76.2} & 2.9 & 6.69 \\
+    \qrl & \covcell{E39582}{54.2\sig} & 1.6 & 6.71 & & \covcell{E39582}{62.3\sig} & 1.9 & 5.94 & & \covcell{E39582}{59.6\sig} & 1.8 & 6.18 \\
     \midrule
-    New host & 76.5 {\scriptsize (150)} & 83.5 {\scriptsize (130)} & 79.5 {\scriptsize (261)} \\
-    Known host, new listing & 78.0 {\scriptsize (493)} & 85.4 {\scriptsize (446)} & -- \\
-    Known listing & 85.0 {\scriptsize (390)} & 86.0 {\scriptsize (730)} & -- \\
+    \grouprow{12}{Conformal calibration}
+    \rowcolor{calrow}\oursrow & 80.4 & 2.7 & \textbf{6.21} & & 85.5\sig & 2.9 & \textbf{5.85} & & 79.5 & 2.6 & \second{5.85} \\
+    \quad -- District & \covcell{F3F3EF}{80.3} & 2.7 & \second{6.24} & & \covcell{C1D9D9}{84.4\sig} & 3.0 & \second{5.88} & & \covcell{F7F5F1}{80.0} & 2.6 & \second{5.85} \\
+    \quad -- Price & \covcell{F6F5F1}{80.1} & 2.8 & 6.28 & & \covcell{AECFD1}{85.9\sig} & 3.1 & 5.93 & & \covcell{F6F2ED}{79.7} & 2.6 & 5.89 \\
+    \quad -- w/o reviews & \covcell{F6F1ED}{79.6} & 2.6 & 6.31 & & \covcell{B2D1D3}{85.6\sig} & 2.8 & \textbf{5.85} & & \covcell{F7F5F1}{80.0} & 2.6 & \textbf{5.83} \\
     \bottomrule
-  \end{tabular}
-  \caption{\textbf{Coverage of \ours by group} (\%). The number of test listings is in parentheses, averaged over the splits for the pilot. A host or listing is known if it is already in the training snapshot.}
+  \end{tabularx}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  % Marker keys for the caption, same colours as make_fig4.py: dark grey dot, orange dot.
+  \definecolor{pbqr}{HTML}{5F6368}\definecolor{pbcal}{HTML}{E27924}
+  \DeclareRobustCommand{\pbqrdot}{\raisebox{-0.22ex}{\textcolor{pbqr}{\scalebox{1.25}{\textbullet}}}}
+  \DeclareRobustCommand{\pbcaldot}{\raisebox{-0.22ex}{\textcolor{pbcal}{\scalebox{1.25}{\textbullet}}}}
+  \caption{\textbf{Calibration raises coverage in every price band.} Each arrow runs from \qrl~\pbqrdot{} to \ours~\pbcaldot{}, with means over 20 host splits and 95\% intervals. Bold values reach the 80\% target. \$, \$\$ and \$\$\$ are the cheap, middle and expensive bands, cut at the price quartiles of \cref{sec:exp-setup}.}
+  \label{tab:price-band}
+  \includegraphics[width=\linewidth]{P4_price_band.pdf}
+\end{table}
+
+\subsection{Main results}
+\label{sec:exp-main}
+
+\paragraph{Verifying the data.}
+We counted the scope filters again in a separate notebook and got the same 1,306 September listings. We also recomputed all the metrics of the first host split with a separate script, and they are the same as the saved ones.
+
+\paragraph{Effect of calibration.}
+\qrl is trained to give an 80\% range but does not reach the target in any setting (\cref{tab:main-results}). When we test it on its own fitting listings, the coverage is 78\% to 81\%, which is fine. On the calibration hosts it drops to 55\% to 62\%. The model thus overfits its fitting listings, and its ranges are too narrow for new data.
+
+\ours fixes this problem. In Mar$\to$Jun and the pilot the confidence interval includes 80\%. In Jun$\to$Sep it lies above 80\%, so the ranges there are a bit wider than they need to be.
+
+\ours also has a lower interval score than both baselines in all three settings. Compared to \capr, it wins in all 20 host splits of every setting. The gain over \qrl is smaller, with wins in 17 to 20 splits.
+
+\paragraph{Why we use 20 splits.}
+The result depends a lot on the host split. In a single split, the coverage of \ours can be anywhere from 72\% to 87\% in Mar$\to$Jun, 78\% to 93\% in Jun$\to$Sep and 63\% to 94\% in the pilot. Because of this, we do not want to conclude anything from only one split.
+
+\subsection{Coverage by group}
+\label{sec:exp-groups}
+
+\paragraph{Coverage is skewed across price bands.}
+An average of 80\% does not mean that every kind of listing gets 80\%. \ours covers more than 90\% of the listings in the middle band (\cref{tab:price-band}), but for the cheap listings the whole confidence interval is below 80\% in every setting. The expensive listings are less stable and stay below 80\% in two of the three settings. The bands are cut on the quoted price rather than the prediction, so some difference between them is expected.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Coverage of \ours varies by district and host status.} Means over 20 host splits, shaded and marked as in \cref{tab:main-results}. Returning hosts and listings are among the eligible listings of the training snapshot, and all Sep pilot test hosts are new to the model.}
   \label{tab:subgroups}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  % group column at its natural width; the three coverage columns share the rest, values centred
+  \newcolumntype{C}{>{\centering\arraybackslash\hspace*{-1pt}}X<{\hphantom{$^\ast$}\hspace*{-1pt}}}
+  \begin{tabularx}{\columnwidth}{l<{\hspace{8pt}} CCC}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{Coverage of \ours (\%)}} \\
+    \cmidrule(lr){2-4}
+    Group & \multicolumn{1}{c}{Mar$\to$Jun} & \multicolumn{1}{c}{Jun$\to$Sep} & \multicolumn{1}{c}{Sep pilot} \\
+    \midrule
+    All listings & \covcell{F2F2EF}{80.4} & \covcell{B3D1D3}{85.5\sig} & \covcell{F6F0EB}{79.5} \\
+    \midrule
+    \grouprow{4}{District}
+    \quad Wanhua & \covcell{D9E5E4}{82.5} & \covcell{B8D4D5}{85.1\sig} & \covcell{F7F5F1}{80.0} \\
+    \quad Zhongzheng & \covcell{E6A695}{71.7} & \covcell{BFD7D8}{84.5} & \covcell{ECC0B4}{74.5} \\
+    \quad Datong & \covcell{D4E2E2}{82.9} & \covcell{7CB4BB}{90.0\sig} & \covcell{C2D9DA}{84.3} \\
+    \midrule
+    \grouprow{4}{Host status}
+    \quad New host & \covcell{F0D4CB}{76.5} & \covcell{CCDEDE}{83.5} & \covcell{F6F0EB}{79.5} \\
+    \quad Returning, new listing & \covcell{F3E1DA}{78.0} & \covcell{B4D2D4}{85.4\sig} & --\hphantom{$^\ast$} \\
+    \quad Returning listing & \covcell{BAD5D6}{85.0\sig} & \covcell{AECED1}{86.0\sig} & --\hphantom{$^\ast$} \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 \paragraph{District.}
-Zhongzheng has the lowest coverage in all three settings (\cref{tab:subgroups}). It is 71.7\% in Mar$\to$Jun and 74.5\% in the pilot, even though the other two districts reach 80\%. The most extreme prices are also in this district.
+Zhongzheng has the lowest coverage in all three settings (\cref{tab:subgroups}), with 71.7\% in Mar$\to$Jun and 74.5\% in the pilot, even though the other two districts reach 80\%. The highest quoted price in September is also in this district (\cref{sec:exp-failures}).
 
 \paragraph{Returning hosts.}
-In the backtests, many test listings come from hosts that are already in the training snapshot (85\% in Mar$\to$Jun and 90\% in Jun$\to$Sep). So we checked if the model is only good because it knows them. In Mar$\to$Jun this is partly true, the coverage is 85.0\% for known listings but 76.5\% for new hosts. In Jun$\to$Sep the difference is small, 86.0\% and 83.5\%. There are only 150 and 130 listings from new hosts, so these numbers are not very precise.
+In the backtests, 85\% to 90\% of the test listings come from hosts with eligible listings in the training snapshot, so we checked whether the model is only good because it knows them. In Mar$\to$Jun this is partly true, as returning listings have a higher coverage than listings of new hosts (\cref{tab:subgroups}). In Jun$\to$Sep the difference is small. There are only 150 and 130 listings from new hosts, so these numbers are not very precise.
 
-\subsection{Ablation Study}
+\subsection{Ablation study}
 \label{sec:exp-ablation}
 
 \paragraph{Calibration by group.}
-We expected that a separate correction for each group would help the weak groups, but it did not. \ours-Price is made for the price problem, and the coverage of the cheap listings only changes from 63.1\% to 60.8\%, from 71.5\% to 72.4\% and from 68.1\% to 69.9\%. The groups of \ours-Price use the predicted price, so a cheap listing with a high prediction can end up in the wrong group. \ours-District has another problem, there are not enough calibration listings. Datong has fewer than 30 in every split of the two backtests, so it just uses the overall correction there.
+\ours-Price is made for the price problem, but the coverage of the cheap listings changes by at most 2.3 points in each setting. Its groups use the predicted price, so a cheap listing with a high prediction can end up in the wrong group. \ours-District has another problem, as there are not enough calibration listings. Datong has fewer than 30 in every split of the two backtests, so it just uses the overall correction there.
 
-\paragraph{Reviews.}
-Without the review features, the coverage changes by less than 1 point and the interval score by less than 100 TWD in every setting. This is useful for new listings. About 7\% of the September listings do not have a rating yet, and \ours{} w/o reviews can still give them a range.
+\paragraph{Review features add little.}
+Without the review features, the coverage changes by less than 1 point and the interval score by less than 100 TWD in every setting. This is useful for new listings, since about 7\% of the September listings have no rating and this variant needs none.
 
-\subsection{Failure Cases}
+\subsection{Error analysis}
 \label{sec:exp-failures}
 
-\paragraph{Cheap listings.}
-Every time \ours misses a cheap listing, the range is too high and never too low. This is the case in all 20 splits of all three settings. In Jun$\to$Sep it happens to about 99 of 347 cheap listings per split. If a host follows the range, they may ask for more than what similar cheap homes ask. Our correction cannot solve this, because it widens every range by the same ratio and does not know which listings are cheap.
+\paragraph{Ranges of cheap listings sit too high.}
+Every time \ours misses a cheap listing, the range is too high and never too low. This is the case in all 20 splits of all three settings, and in Jun$\to$Sep it happens to about 99 of 347 cheap listings per split. Part of this comes from cutting the bands on the quoted price, because listings with a low quoted price are more often priced below their prediction. If a host follows the range, they may ask for more than what similar cheap homes ask.
 
 \paragraph{Extreme prices.}
-The largest miss is a home for 8 guests in Zhongzheng with a quoted price of 109,053 TWD per night. Our range for it is about 2,300 to 10,000 TWD. We do not know if this price is serious or if the host just does not want any booking. This one listing gives 13\% of the total interval score of \ours in Jun$\to$Sep. Without it, the score is 5,094 for \ours, 5,169 for \qrl and 6,527 for \capr, so the order is still the same.
+The largest miss is a home for 8 guests in Zhongzheng with a quoted price of 109,053 TWD per night, for which our range is on average about 2,300 to 10,000 TWD. This one listing gives 13\% of the total interval score of \ours in Jun$\to$Sep. Without it, \ours still has the lowest interval score, followed by \qrl and \capr.

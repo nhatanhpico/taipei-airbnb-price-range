@@ -3,7 +3,7 @@ import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 
-# Shared by every notebook, so all Models are scored the same way
+# Shared by notebook 02 and validate_predictions.py, so all Models are scored the same way
 def evaluate(y_true, y_pred):                   # y_true, y_pred are log prices
     rmse = float(np.sqrt(mean_squared_error(y_true, y_pred)))
     mae = float(mean_absolute_error(y_true, y_pred))
