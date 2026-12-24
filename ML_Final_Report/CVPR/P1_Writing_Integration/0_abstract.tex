@@ -1,0 +1,16 @@
+% Owner: P1
+% Method names are defined in preamble.tex.
+% Numbers: reports/figures/EVAL_02_model_comparison.md, EVAL_coverage_ci_by_subgroup.csv
+
+\begin{abstract}
+Hosts wishing to set prices for their properties should understand typical prices for similar properties.
+A single price prediction provides no information regarding potential deviations from these typical prices.
+Here we predict 80\% coverage ranges for weekday prices of Airbnb whole-home listings in three areas of Taipei.
+We further investigate whether such ranges continue to provide good coverage when applied to a subsequent period.
+We compare three approaches for predicting price ranges -- a simple capacity-based method (\capr), LightGBM quantile regression (\qrl), and \ours, which uses conformalized quantile regression (CQR) to recalibrate the quantile model for unseen hosts.
+These methods are assessed using two historical and one host-withheld test sets (each based on 20 different host divisions).
+An unadjusted quantile method covers just 54--62\% of listed prices.
+In contrast, \ours achieves 80.4\%, 85.5\% and 79.5\% coverage in three tests (March--June, June--September and a September pilot on held-out hosts) and outperforms both other methods in all of them.
+However, while average performance is good, lower-priced properties are only covered 63--72\% of the time and middle-price properties 92--94\% of the time.
+Neither calibrating by area nor by predicted price successfully reduces this discrepancy.
+\end{abstract}
